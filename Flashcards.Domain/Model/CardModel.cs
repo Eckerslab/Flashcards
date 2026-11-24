@@ -27,7 +27,7 @@ public class CardModel : BaseModel
     /// <summary>
     ///     Gets or sets the identifier of the box the card belongs to.
     /// </summary>
-    public Guid BoxId { get; set; }
+    public Guid BoxId { get; private set; }
 
     /// <summary>
     ///     Gets the question shown on the front of the card.
@@ -42,12 +42,12 @@ public class CardModel : BaseModel
     /// <summary>
     ///     Gets or sets the learning level of the card, which determines how often it is repeated.
     /// </summary>
-    public int Level { get; set; }
+    public int Level { get; private set; }
 
     /// <summary>
     ///     Gets or sets the date on which the card is due for its next review.
     /// </summary>
-    public DateOnly DueDate { get; set; }
+    public DateOnly DueDate { get; private set; }
 
     /// <summary>
     ///     Gets the date on which the card was last answered, or <c>null</c> if it has never been answered.
@@ -66,18 +66,19 @@ public class CardModel : BaseModel
     /// <param name="isCorrect">Indicates whether the answer was correct.</param>
     /// <param name="today">The date on which the answer was given.</param>
     public void RecordAnswer(bool isCorrect, DateOnly today)
-    {
+    { 
+        if (!IsDueDateToday(today)) return;
         LastAnsweredOn = today;
         LastAnswerWasCorrect = isCorrect;
-        if (!IsDueDateToday(today)) return;
+       
         switch (isCorrect)
         {
-            case true when Level < 6:
-                Level = Level + 1;
+            case true when Level < LevelIntervals.Count - 1:
+                Level += 1;
                 DueDate = today.AddDays(LevelIntervals[Level]);
                 break;
-            case true when Level == 6:
-                Level = 6;
+            case true when Level == LevelIntervals.Count - 1:
+                Level = LevelIntervals.Count - 1;
                 DueDate = today.AddDays(LevelIntervals[Level]);
                 break;
             default:
