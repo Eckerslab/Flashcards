@@ -79,30 +79,30 @@ public class CardModel : BaseModel
     }
 
     /// <summary>
-    ///     Records an answer to the card and updates its learning level.
-    ///     A correct answer increases the level by one, a wrong answer resets it to 0.
+    ///     Records an answer to a due card and recalculates its learning level and due date.
+    ///     A correct answer raises the level by one (up to the highest level) and sets the due date to today plus
+    ///     the interval of the new level. A wrong answer resets the level to 0 and makes the card due again today.
     /// </summary>
     /// <param name="isCorrect">Indicates whether the answer was correct.</param>
     /// <param name="today">The date on which the answer was given.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the card is not due on <paramref name="today" />.</exception>
     public void RecordAnswer(bool isCorrect, DateOnly today)
-    { 
-        if (!IsDueDateToday(today)) return;
+    {
+        if (!IsDue(today))
+            throw new InvalidOperationException("The card is not due yet.");
+
         LastAnsweredOn = today;
         LastAnswerWasCorrect = isCorrect;
-       
-        switch (isCorrect)
+
+        if (isCorrect)
         {
-            case true when Level < LevelIntervals.Count - 1:
-                Level += 1;
-                DueDate = today.AddDays(LevelIntervals[Level]);
-                break;
-            case true when Level == LevelIntervals.Count - 1:
-                Level = LevelIntervals.Count - 1;
-                DueDate = today.AddDays(LevelIntervals[Level]);
-                break;
-            default:
-                Level = 0;
-                break;
+            Level = Math.Min(Level + 1, LevelIntervals.Length - 1);
+            DueDate = today.AddDays(LevelIntervals[Level]);
+        }
+        else
+        {
+            Level = 0;
+            DueDate = today;
         }
     }
 
@@ -119,12 +119,19 @@ public class CardModel : BaseModel
             throw new ArgumentException($"The text must not exceed {MaxTextLength} characters.", paramName);
     }
 
-    private  bool IsDueDateToday(DateOnly today)
-    {
-        return DueDate == today;
-    }
     /// <summary>
-    /// Intervals, in days, that determine the available flashcard review levels.
+    ///     Determines whether the card is due on the given date, including cards that are overdue.
     /// </summary>
-    private static readonly List<int> LevelIntervals = [0, 1, 3, 5, 7, 14, 21];
+    /// <param name="today">The date to check against.</param>
+    /// <returns><c>true</c> if the due date is today or earlier; otherwise, <c>false</c>.</returns>
+    private bool IsDue(DateOnly today)
+    {
+        return DueDate <= today;
+    }
+
+    /// <summary>
+    ///     Intervals, in days, for each learning level. The index is the level; level 0 has no interval
+    ///     because a new or wrongly answered card is due immediately.
+    /// </summary>
+    private static readonly int[] LevelIntervals = [0, 1, 3, 5, 7, 14, 21];
 }
