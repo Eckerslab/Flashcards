@@ -22,11 +22,11 @@ public class CardService(IBoxRepository boxRepository, ICardRepository cardRepos
     public async Task<Result<IReadOnlyList<CardModel>>> GetByBoxAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default)
     {
-        var box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result<IReadOnlyList<CardModel>>.NotFound();
 
-        var cards = await cardRepository.GetByBoxAsync(boxId, userId, cancellationToken);
+        IReadOnlyList<CardModel> cards = await cardRepository.GetByBoxAsync(boxId, userId, cancellationToken);
         return Result<IReadOnlyList<CardModel>>.Success(cards);
     }
 
@@ -44,11 +44,11 @@ public class CardService(IBoxRepository boxRepository, ICardRepository cardRepos
     public async Task<Result<CardModel>> CreateAsync(Guid boxId, string question, string answer, string userId,
         DateOnly today, CancellationToken cancellationToken = default)
     {
-        var box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result<CardModel>.NotFound();
 
-        var card = new CardModel(box.Id, question, answer, today);
+        CardModel card = new CardModel(box.Id, question, answer, today);
         await cardRepository.AddAsync(card, cancellationToken);
         return Result<CardModel>.Success(card);
     }
@@ -66,7 +66,7 @@ public class CardService(IBoxRepository boxRepository, ICardRepository cardRepos
     public async Task<Result> EditAsync(Guid cardId, string question, string answer, string userId,
         CancellationToken cancellationToken = default)
     {
-        var card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
+        CardModel? card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
         if (card is null)
             return Result.NotFound();
 
@@ -84,7 +84,7 @@ public class CardService(IBoxRepository boxRepository, ICardRepository cardRepos
     /// <returns>A successful result, or <see cref="ResultError.NotFound" /> if the card does not exist or its box belongs to another user.</returns>
     public async Task<Result> DeleteAsync(Guid cardId, string userId, CancellationToken cancellationToken = default)
     {
-        var card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
+        CardModel? card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
         if (card is null)
             return Result.NotFound();
 

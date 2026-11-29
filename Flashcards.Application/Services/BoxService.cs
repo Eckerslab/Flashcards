@@ -21,7 +21,7 @@ public class BoxService(IBoxRepository boxRepository)
     /// <exception cref="ArgumentException">Thrown when the name is empty or too long, or the user id is empty.</exception>
     public async Task<BoxModel> CreateAsync(string name, string userId, CancellationToken cancellationToken = default)
     {
-        var box = new BoxModel(name, userId);
+        BoxModel box = new BoxModel(name, userId);
         await boxRepository.AddAsync(box, cancellationToken);
         return box;
     }
@@ -38,7 +38,7 @@ public class BoxService(IBoxRepository boxRepository)
     public async Task<Result> RenameAsync(Guid boxId, string name, string userId,
         CancellationToken cancellationToken = default)
     {
-        var box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result.NotFound();
 
@@ -56,7 +56,7 @@ public class BoxService(IBoxRepository boxRepository)
     /// <returns>A successful result, or <see cref="ResultError.NotFound" /> if the box does not exist or belongs to another user.</returns>
     public async Task<Result> DeleteAsync(Guid boxId, string userId, CancellationToken cancellationToken = default)
     {
-        var box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result.NotFound();
 
@@ -85,7 +85,7 @@ public class BoxService(IBoxRepository boxRepository)
     public async Task<Result<BoxModel>> GetAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default)
     {
-        var box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         return box is null ? Result<BoxModel>.NotFound() : Result<BoxModel>.Success(box);
     }
 }

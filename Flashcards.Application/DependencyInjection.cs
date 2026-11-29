@@ -17,6 +17,7 @@ public static class DependencyInjection
     {
         services.AddScoped<BoxService>();
         services.AddScoped<CardService>();
+        services.AddScoped<StudyService>();
 
         return services;
     }

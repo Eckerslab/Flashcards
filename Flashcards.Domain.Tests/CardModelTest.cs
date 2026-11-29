@@ -25,8 +25,8 @@ public class CardModelTest
     /// <returns>A <see cref="CardModel" /> instance at the given level.</returns>
     private static CardModel CreateCardAtLevel(int level)
     {
-        var card = CreateCard();
-        for (var i = 0; i < level; i++)
+        CardModel card = CreateCard();
+        for (int i = 0; i < level; i++)
         {
             card.RecordAnswer(true, card.DueDate);
         }
@@ -40,9 +40,9 @@ public class CardModelTest
     [Fact]
     public void Constructor_AssignsPassedValues()
     {
-        var boxId = Guid.NewGuid();
+        Guid boxId = Guid.NewGuid();
 
-        var card = new CardModel(boxId, "Question", "Answer", Today);
+        CardModel card = new CardModel(boxId, "Question", "Answer", Today);
 
         Assert.Equal(boxId, card.BoxId);
         Assert.Equal("Question", card.Question);
@@ -56,7 +56,7 @@ public class CardModelTest
     [Fact]
     public void Constructor_InitializesLearningState()
     {
-        var card = CreateCard();
+        CardModel card = CreateCard();
 
         Assert.Equal(0, card.Level);
         Assert.Null(card.LastAnsweredOn);
@@ -69,8 +69,8 @@ public class CardModelTest
     [Fact]
     public void Constructor_GeneratesUniqueId()
     {
-        var first = CreateCard();
-        var second = CreateCard();
+        CardModel first = CreateCard();
+        CardModel second = CreateCard();
 
         Assert.NotEqual(Guid.Empty, first.Id);
         Assert.NotEqual(first.Id, second.Id);
@@ -85,7 +85,7 @@ public class CardModelTest
     [InlineData(false)]
     public void RecordAnswer_StoresLastAnswer(bool isCorrect)
     {
-        var card = CreateCard();
+        CardModel card = CreateCard();
 
         card.RecordAnswer(isCorrect, Today);
 
@@ -99,7 +99,7 @@ public class CardModelTest
     [Fact]
     public void RecordAnswer_CorrectAndDue_IncreasesLevel()
     {
-        var card = CreateCard();
+        CardModel card = CreateCard();
 
         card.RecordAnswer(true, Today);
 
@@ -121,8 +121,8 @@ public class CardModelTest
     [InlineData(5, 21)]
     public void RecordAnswer_CorrectAndDue_SetsDueDateByInterval(int startLevel, int expectedDays)
     {
-        var card = CreateCardAtLevel(startLevel);
-        var answeredOn = card.DueDate;
+        CardModel card = CreateCardAtLevel(startLevel);
+        DateOnly answeredOn = card.DueDate;
 
         card.RecordAnswer(true, answeredOn);
 
@@ -137,8 +137,8 @@ public class CardModelTest
     [Fact]
     public void RecordAnswer_CorrectAtMaxLevel_KeepsMaxLevel()
     {
-        var card = CreateCardAtLevel(6);
-        var answeredOn = card.DueDate;
+        CardModel card = CreateCardAtLevel(6);
+        DateOnly answeredOn = card.DueDate;
 
         card.RecordAnswer(true, answeredOn);
 
@@ -157,8 +157,8 @@ public class CardModelTest
     [InlineData(6)]
     public void RecordAnswer_WrongAndDue_ResetsLevelAndKeepsDueDate(int startLevel)
     {
-        var card = CreateCardAtLevel(startLevel);
-        var answeredOn = card.DueDate;
+        CardModel card = CreateCardAtLevel(startLevel);
+        DateOnly answeredOn = card.DueDate;
 
         card.RecordAnswer(false, answeredOn);
 
@@ -178,8 +178,8 @@ public class CardModelTest
     [InlineData(false, 0, 0)]
     public void RecordAnswer_Overdue_IsTreatedAsDue(bool isCorrect, int expectedLevel, int expectedDays)
     {
-        var card = CreateCardAtLevel(2);
-        var answeredOn = card.DueDate.AddDays(2);
+        CardModel card = CreateCardAtLevel(2);
+        DateOnly answeredOn = card.DueDate.AddDays(2);
 
         card.RecordAnswer(isCorrect, answeredOn);
 
@@ -199,7 +199,7 @@ public class CardModelTest
     [InlineData(false)]
     public void RecordAnswer_NotDue_ThrowsAndKeepsLearningState(bool isCorrect)
     {
-        var card = new CardModel(Guid.NewGuid(), "What is TCP?", "Transmission Control Protocol", Today.AddDays(3));
+        CardModel card = new CardModel(Guid.NewGuid(), "What is TCP?", "Transmission Control Protocol", Today.AddDays(3));
 
         Assert.Throws<InvalidOperationException>(() => card.RecordAnswer(isCorrect, Today));
 
@@ -215,9 +215,9 @@ public class CardModelTest
     [Fact]
     public void RecordAnswer_CorrectOnEveryDueDate_ReachesMaxLevel()
     {
-        var card = CreateCard();
+        CardModel card = CreateCard();
 
-        for (var i = 0; i < 6; i++)
+        for (int i = 0; i < 6; i++)
         {
             card.RecordAnswer(true, card.DueDate);
         }

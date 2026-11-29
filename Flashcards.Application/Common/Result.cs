@@ -41,4 +41,13 @@ public sealed class Result
     {
         return new Result(ResultError.NotFound);
     }
+
+    /// <summary>
+    /// Creates a result for an operation on a card that is not due yet.
+    /// </summary>
+    /// <returns>A result with <see cref="ResultError.NotDue" />.</returns>
+    public static Result NotDue()
+    {
+        return new Result(ResultError.NotDue);
+    }
 }

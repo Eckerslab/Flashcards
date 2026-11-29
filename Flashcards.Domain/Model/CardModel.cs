@@ -121,10 +121,11 @@ public class CardModel : BaseModel
 
     /// <summary>
     ///     Determines whether the card is due on the given date, including cards that are overdue.
+    ///     Only due cards can be answered with <see cref="RecordAnswer" />.
     /// </summary>
     /// <param name="today">The date to check against.</param>
     /// <returns><c>true</c> if the due date is today or earlier; otherwise, <c>false</c>.</returns>
-    private bool IsDue(DateOnly today)
+    public bool IsDue(DateOnly today)
     {
         return DueDate <= today;
     }
