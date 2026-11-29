@@ -19,6 +19,22 @@ public class CardModelTest
     }
 
     /// <summary>
+    ///     Creates a new card and raises it to the given level by answering it correctly on each due date.
+    /// </summary>
+    /// <param name="level">The level the card should reach.</param>
+    /// <returns>A <see cref="CardModel" /> instance at the given level.</returns>
+    private static CardModel CreateCardAtLevel(int level)
+    {
+        var card = CreateCard();
+        for (var i = 0; i < level; i++)
+        {
+            card.RecordAnswer(true, card.DueDate);
+        }
+
+        return card;
+    }
+
+    /// <summary>
     ///     Verifies that the constructor assigns all passed values to the corresponding properties.
     /// </summary>
     [Fact]
@@ -105,13 +121,13 @@ public class CardModelTest
     [InlineData(5, 21)]
     public void RecordAnswer_CorrectAndDue_SetsDueDateByInterval(int startLevel, int expectedDays)
     {
-        var card = CreateCard();
-        card.Level = startLevel;
+        var card = CreateCardAtLevel(startLevel);
+        var answeredOn = card.DueDate;
 
-        card.RecordAnswer(true, Today);
+        card.RecordAnswer(true, answeredOn);
 
         Assert.Equal(startLevel + 1, card.Level);
-        Assert.Equal(Today.AddDays(expectedDays), card.DueDate);
+        Assert.Equal(answeredOn.AddDays(expectedDays), card.DueDate);
     }
 
     /// <summary>
@@ -121,18 +137,18 @@ public class CardModelTest
     [Fact]
     public void RecordAnswer_CorrectAtMaxLevel_KeepsMaxLevel()
     {
-        var card = CreateCard();
-        card.Level = 6;
+        var card = CreateCardAtLevel(6);
+        var answeredOn = card.DueDate;
 
-        card.RecordAnswer(true, Today);
+        card.RecordAnswer(true, answeredOn);
 
         Assert.Equal(6, card.Level);
-        Assert.Equal(Today.AddDays(21), card.DueDate);
+        Assert.Equal(answeredOn.AddDays(21), card.DueDate);
     }
 
     /// <summary>
     ///     Verifies that a wrong answer on a due card resets the level to 0
-    ///     and keeps the card due today, so it is repeated in the same session.
+    ///     and keeps the card due on the answer date, so it is repeated in the same session.
     /// </summary>
     /// <param name="startLevel">The level of the card before the answer.</param>
     [Theory]
@@ -141,37 +157,56 @@ public class CardModelTest
     [InlineData(6)]
     public void RecordAnswer_WrongAndDue_ResetsLevelAndKeepsDueDate(int startLevel)
     {
-        var card = CreateCard();
-        card.Level = startLevel;
+        var card = CreateCardAtLevel(startLevel);
+        var answeredOn = card.DueDate;
 
-        card.RecordAnswer(false, Today);
+        card.RecordAnswer(false, answeredOn);
 
         Assert.Equal(0, card.Level);
-        Assert.Equal(Today, card.DueDate);
+        Assert.Equal(answeredOn, card.DueDate);
     }
 
     /// <summary>
-    ///     Verifies that answering a card that is not due changes neither its level nor its due date.
+    ///     Verifies that an overdue card counts as due, so an answer is scheduled from the answer date
+    ///     and not from the original due date.
     /// </summary>
     /// <param name="isCorrect">Indicates whether the answer was correct.</param>
-    /// <param name="dueInDays">The offset of the due date relative to today.</param>
+    /// <param name="expectedLevel">The expected level after the answer.</param>
+    /// <param name="expectedDays">The expected number of days from the answer date until the next review.</param>
     [Theory]
-    [InlineData(true, 3)]
-    [InlineData(false, 3)]
-    [InlineData(true, -2)]
-    [InlineData(false, -2)]
-    public void RecordAnswer_NotDue_KeepsLevelAndDueDate(bool isCorrect, int dueInDays)
+    [InlineData(true, 3, 5)]
+    [InlineData(false, 0, 0)]
+    public void RecordAnswer_Overdue_IsTreatedAsDue(bool isCorrect, int expectedLevel, int expectedDays)
     {
-        var card = CreateCard();
-        card.Level = 2;
-        card.DueDate = Today.AddDays(dueInDays);
+        var card = CreateCardAtLevel(2);
+        var answeredOn = card.DueDate.AddDays(2);
 
-        card.RecordAnswer(isCorrect, Today);
+        card.RecordAnswer(isCorrect, answeredOn);
 
-        Assert.Equal(2, card.Level);
-        Assert.Equal(Today.AddDays(dueInDays), card.DueDate);
-        Assert.Equal(Today, card.LastAnsweredOn);
+        Assert.Equal(expectedLevel, card.Level);
+        Assert.Equal(answeredOn.AddDays(expectedDays), card.DueDate);
+        Assert.Equal(answeredOn, card.LastAnsweredOn);
         Assert.Equal(isCorrect, card.LastAnswerWasCorrect);
+    }
+
+    /// <summary>
+    ///     Verifies that answering a card that is not due yet throws an <see cref="InvalidOperationException" />
+    ///     and leaves the learning state unchanged.
+    /// </summary>
+    /// <param name="isCorrect">Indicates whether the answer was correct.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RecordAnswer_NotDue_ThrowsAndKeepsLearningState(bool isCorrect)
+    {
+        var card = new CardModel(Guid.NewGuid(), "What is TCP?", "Transmission Control Protocol", Today.AddDays(3));
+
+        Assert.Throws<InvalidOperationException>(() => card.RecordAnswer(isCorrect, Today));
+
+        Assert.Equal(0, card.Level);
+        Assert.Equal(Today.AddDays(3), card.DueDate);
+        Assert.Null(card.LastAnsweredOn);
+        Assert.Null(card.LastAnswerWasCorrect);
     }
 
     /// <summary>
