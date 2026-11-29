@@ -1,10 +1,13 @@
-﻿namespace Flashcards.Application.Abstractions;
+﻿using Flashcards.Domain.Model;
+
+namespace Flashcards.Application.Abstractions;
 
 /// <summary>
 ///     Defines the basic persistence operations for a domain entity.
+///     Read operations are defined by the derived repositories, so that every query can check the ownership of the entity.
 /// </summary>
 /// <typeparam name="TEntity">The type of the domain entity.</typeparam>
-public interface IBaseRepository<TEntity> where TEntity : class
+public interface IBaseRepository<TEntity> where TEntity : BaseModel
 {
     /// <summary>
     /// Adds a new entity and saves the changes.
@@ -26,12 +29,4 @@ public interface IBaseRepository<TEntity> where TEntity : class
     /// <param name="value">The entity to update.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     public Task UpdateAsync(TEntity value, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets an entity by its unique identifier.
-    /// </summary>
-    /// <param name="id">The unique identifier of the entity.</param>
-    /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The entity, or <c>null</c> if no entity with this identifier exists.</returns>
-    public Task<TEntity?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 }
