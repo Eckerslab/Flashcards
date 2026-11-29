@@ -16,6 +16,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<BoxService>();
+        services.AddScoped<CardService>();
 
         return services;
     }
