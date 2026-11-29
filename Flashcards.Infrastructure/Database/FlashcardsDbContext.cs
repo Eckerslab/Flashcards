@@ -27,13 +27,13 @@ public class FlashcardsDbContext(DbContextOptions<FlashcardsDbContext> options) 
     {
         modelBuilder.Entity<BoxModel>(b =>
         {
-            b.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            b.Property(x => x.Name).HasMaxLength(BoxModel.MaxNameLength).IsRequired();
             b.HasIndex(x => x.UserId);
         });
         modelBuilder.Entity<CardModel>(f =>
         {
-            f.Property(x => x.Question).HasMaxLength(500).IsRequired();
-            f.Property(x => x.Answer).HasMaxLength(500).IsRequired();
+            f.Property(x => x.Question).HasMaxLength(CardModel.MaxTextLength).IsRequired();
+            f.Property(x => x.Answer).HasMaxLength(CardModel.MaxTextLength).IsRequired();
             f.HasIndex(x => new { x.BoxId, x.DueDate });
             f.HasOne<BoxModel>().WithMany().HasForeignKey(x => x.BoxId)
                 .OnDelete(DeleteBehavior.Cascade);

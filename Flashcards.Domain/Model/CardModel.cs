@@ -1,7 +1,4 @@
-﻿using System.Reflection.Metadata.Ecma335;
-using Microsoft.VisualBasic;
-
-namespace Flashcards.Domain.Model;
+﻿namespace Flashcards.Domain.Model;
 
 /// <summary>
 ///     Represents a flashcard entity within the domain.
@@ -15,8 +12,11 @@ public class CardModel : BaseModel
     /// <param name="question">The question shown on the front of the card.</param>
     /// <param name="answer">The answer shown on the back of the card.</param>
     /// <param name="dueDate">The date on which the card is due for its first review.</param>
+    /// <exception cref="ArgumentException">Thrown when the question or answer is empty or too long.</exception>
     public CardModel(Guid boxId, string question, string answer, DateOnly dueDate)
     {
+        ValidateText(question, nameof(question));
+        ValidateText(answer, nameof(answer));
         BoxId = boxId;
         Question = question;
         Answer = answer;
@@ -25,7 +25,12 @@ public class CardModel : BaseModel
     }
 
     /// <summary>
-    ///     Gets or sets the identifier of the box the card belongs to.
+    ///     The maximum number of characters allowed for the question and the answer.
+    /// </summary>
+    public const int MaxTextLength = 500;
+
+    /// <summary>
+    ///     Gets the identifier of the box the card belongs to.
     /// </summary>
     public Guid BoxId { get; private set; }
 
@@ -40,12 +45,12 @@ public class CardModel : BaseModel
     public string Answer { get; private set; }
 
     /// <summary>
-    ///     Gets or sets the learning level of the card, which determines how often it is repeated.
+    ///     Gets the learning level of the card, which determines how often it is repeated.
     /// </summary>
     public int Level { get; private set; }
 
     /// <summary>
-    ///     Gets or sets the date on which the card is due for its next review.
+    ///     Gets the date on which the card is due for its next review.
     /// </summary>
     public DateOnly DueDate { get; private set; }
 
@@ -58,6 +63,20 @@ public class CardModel : BaseModel
     ///     Gets whether the last answer was correct, or <c>null</c> if the card has never been answered.
     /// </summary>
     public bool? LastAnswerWasCorrect { get; private set; }
+
+    /// <summary>
+    ///     Changes the question and the answer of the card. The learning state is kept.
+    /// </summary>
+    /// <param name="question">The new question shown on the front of the card.</param>
+    /// <param name="answer">The new answer shown on the back of the card.</param>
+    /// <exception cref="ArgumentException">Thrown when the question or answer is empty or too long.</exception>
+    public void Edit(string question, string answer)
+    {
+        ValidateText(question, nameof(question));
+        ValidateText(answer, nameof(answer));
+        Question = question;
+        Answer = answer;
+    }
 
     /// <summary>
     ///     Records an answer to the card and updates its learning level.
@@ -86,6 +105,20 @@ public class CardModel : BaseModel
                 break;
         }
     }
+
+    /// <summary>
+    ///     Ensures that a card text is not empty and does not exceed <see cref="MaxTextLength" />.
+    /// </summary>
+    /// <param name="text">The text to validate.</param>
+    /// <param name="paramName">The name of the parameter that holds the text, used in the exception.</param>
+    /// <exception cref="ArgumentException">Thrown when the text is empty or too long.</exception>
+    private static void ValidateText(string text, string paramName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text, paramName);
+        if (text.Length > MaxTextLength)
+            throw new ArgumentException($"The text must not exceed {MaxTextLength} characters.", paramName);
+    }
+
     private  bool IsDueDateToday(DateOnly today)
     {
         return DueDate == today;
