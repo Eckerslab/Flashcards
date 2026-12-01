@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/test/">
     <Project Path="Flashcards.Api.IntegrationTests/Flashcards.Api.IntegrationTests.csproj" />
+    <Project Path="Flashcards.Api.Tests/Flashcards.Api.Tests.csproj" />
     <Project Path="Flashcards.Application.Tests/Flashcards.Application.Tests.csproj" />
     <Project Path="Flashcards.Domain.Tests/Flashcards.Domain.Tests.csproj" />
   </Folder>
