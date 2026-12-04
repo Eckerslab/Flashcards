@@ -28,9 +28,9 @@ public class BoxServiceTest
     [Fact]
     public async Task CreateAsync_ValidName_AddsBoxForUser()
     {
-        BoxModel box = await service.CreateAsync("Networking", TestData.UserA);
+        Box box = await service.CreateAsync("Networking", TestData.UserA);
 
-        BoxModel saved = Assert.Single(store.Boxes);
+        Box saved = Assert.Single(store.Boxes);
         Assert.Same(box, saved);
         Assert.Equal("Networking", saved.Name);
         Assert.Equal(TestData.UserA, saved.UserId);
@@ -42,7 +42,7 @@ public class BoxServiceTest
     /// <param name="nameLength">The length of the name, where 0 means an empty name.</param>
     [Theory]
     [InlineData(0)]
-    [InlineData(BoxModel.MaxNameLength + 1)]
+    [InlineData(Box.MaxNameLength + 1)]
     public async Task CreateAsync_InvalidName_ThrowsArgumentException(int nameLength)
     {
         string name = new string('a', nameLength);
@@ -58,7 +58,7 @@ public class BoxServiceTest
     [Fact]
     public async Task RenameAsync_OwnBox_ChangesName()
     {
-        BoxModel box = store.AddBox(TestData.UserA, "Old");
+        Box box = store.AddBox(TestData.UserA, "Old");
 
         Result result = await service.RenameAsync(box.Id, "New", TestData.UserA);
 
@@ -72,7 +72,7 @@ public class BoxServiceTest
     [Fact]
     public async Task RenameAsync_BoxOfOtherUser_ReturnsNotFoundAndKeepsName()
     {
-        BoxModel box = store.AddBox(TestData.UserB, "Old");
+        Box box = store.AddBox(TestData.UserB, "Old");
 
         Result result = await service.RenameAsync(box.Id, "New", TestData.UserA);
 
@@ -97,10 +97,10 @@ public class BoxServiceTest
     /// <param name="nameLength">The length of the name, where 0 means an empty name.</param>
     [Theory]
     [InlineData(0)]
-    [InlineData(BoxModel.MaxNameLength + 1)]
+    [InlineData(Box.MaxNameLength + 1)]
     public async Task RenameAsync_InvalidName_ThrowsArgumentExceptionAndKeepsName(int nameLength)
     {
-        BoxModel box = store.AddBox(TestData.UserA, "Old");
+        Box box = store.AddBox(TestData.UserA, "Old");
         string name = new string('a', nameLength);
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.RenameAsync(box.Id, name, TestData.UserA));
@@ -114,7 +114,7 @@ public class BoxServiceTest
     [Fact]
     public async Task DeleteAsync_OwnBox_RemovesBoxAndItsCards()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
+        Box box = store.AddBox(TestData.UserA);
         store.AddCard(box, TestData.Today);
 
         Result result = await service.DeleteAsync(box.Id, TestData.UserA);
@@ -130,8 +130,8 @@ public class BoxServiceTest
     [Fact]
     public async Task DeleteAsync_BoxOfOtherUser_ReturnsNotFoundAndKeepsBox()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserB);
+        Card card = store.AddCard(box, TestData.Today);
 
         Result result = await service.DeleteAsync(box.Id, TestData.UserA);
 
@@ -146,13 +146,13 @@ public class BoxServiceTest
     [Fact]
     public async Task GetAllAsync_BoxesOfTwoUsers_ReturnsOnlyOwnBoxesSortedByName()
     {
-        BoxModel second = store.AddBox(TestData.UserA, "Networking");
+        Box second = store.AddBox(TestData.UserA, "Networking");
         store.AddBox(TestData.UserB, "Biology");
-        BoxModel first = store.AddBox(TestData.UserA, "Databases");
+        Box first = store.AddBox(TestData.UserA, "Databases");
 
-        IReadOnlyList<BoxModel> boxes = await service.GetAllAsync(TestData.UserA);
+        IReadOnlyList<Box> boxes = await service.GetAllAsync(TestData.UserA);
 
-        Assert.Equal(new BoxModel[] { first, second }, boxes);
+        Assert.Equal(new Box[] { first, second }, boxes);
     }
 
     /// <summary>
@@ -161,9 +161,9 @@ public class BoxServiceTest
     [Fact]
     public async Task GetAsync_OwnBox_ReturnsBox()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
+        Box box = store.AddBox(TestData.UserA);
 
-        Result<BoxModel> result = await service.GetAsync(box.Id, TestData.UserA);
+        Result<Box> result = await service.GetAsync(box.Id, TestData.UserA);
 
         Assert.True(result.IsSuccess);
         Assert.Same(box, result.Value);
@@ -175,9 +175,9 @@ public class BoxServiceTest
     [Fact]
     public async Task GetAsync_BoxOfOtherUser_ReturnsNotFound()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
+        Box box = store.AddBox(TestData.UserB);
 
-        Result<BoxModel> result = await service.GetAsync(box.Id, TestData.UserA);
+        Result<Box> result = await service.GetAsync(box.Id, TestData.UserA);
 
         Assert.Equal(ResultError.NotFound, result.Error);
         Assert.Null(result.Value);

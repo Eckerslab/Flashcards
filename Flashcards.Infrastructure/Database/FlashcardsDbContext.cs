@@ -12,12 +12,12 @@ public class FlashcardsDbContext(DbContextOptions<FlashcardsDbContext> options) 
     /// <summary>
     /// Gets the set of boxes stored in the database.
     /// </summary>
-    public DbSet<BoxModel> Boxes => Set<BoxModel>();
+    public DbSet<Box> Boxes => Set<Box>();
 
     /// <summary>
     /// Gets the set of cards stored in the database.
     /// </summary>
-    public DbSet<CardModel> Cards => Set<CardModel>();
+    public DbSet<Card> Cards => Set<Card>();
 
     /// <summary>
     /// Configures the database schema, including column lengths, indexes and the relationship between boxes and cards.
@@ -25,17 +25,17 @@ public class FlashcardsDbContext(DbContextOptions<FlashcardsDbContext> options) 
     /// <param name="modelBuilder">The builder used to construct the model.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<BoxModel>(b =>
+        modelBuilder.Entity<Box>(b =>
         {
-            b.Property(x => x.Name).HasMaxLength(BoxModel.MaxNameLength).IsRequired();
+            b.Property(x => x.Name).HasMaxLength(Box.MaxNameLength).IsRequired();
             b.HasIndex(x => x.UserId);
         });
-        modelBuilder.Entity<CardModel>(f =>
+        modelBuilder.Entity<Card>(f =>
         {
-            f.Property(x => x.Question).HasMaxLength(CardModel.MaxTextLength).IsRequired();
-            f.Property(x => x.Answer).HasMaxLength(CardModel.MaxTextLength).IsRequired();
+            f.Property(x => x.Question).HasMaxLength(Card.MaxTextLength).IsRequired();
+            f.Property(x => x.Answer).HasMaxLength(Card.MaxTextLength).IsRequired();
             f.HasIndex(x => new { x.BoxId, x.DueDate });
-            f.HasOne<BoxModel>().WithMany().HasForeignKey(x => x.BoxId)
+            f.HasOne<Box>().WithMany().HasForeignKey(x => x.BoxId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

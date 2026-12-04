@@ -3,9 +3,9 @@
 namespace Flashcards.Application.Abstractions;
 
 /// <summary>
-///     Defines the persistence operations for <see cref="CardModel" /> entities.
+///     Defines the persistence operations for <see cref="Card" /> entities.
 /// </summary>
-public interface ICardRepository : IBaseRepository<CardModel>
+public interface ICardRepository : IBaseRepository<Card>
 {
     /// <summary>
     /// Gets all cards of a box, sorted by question, but only if the box belongs to the given user.
@@ -15,7 +15,7 @@ public interface ICardRepository : IBaseRepository<CardModel>
     /// <param name="userId">The identifier of the user who must own the box.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The cards of the box, or an empty list if the box has no cards, does not exist or belongs to another user.</returns>
-    public Task<IReadOnlyList<CardModel>> GetByBoxAsync(Guid boxId, string userId,
+    public Task<IReadOnlyList<Card>> GetByBoxAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -27,7 +27,7 @@ public interface ICardRepository : IBaseRepository<CardModel>
     /// <param name="today">The date to compare the due dates with.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The due cards of the box, or an empty list if no card is due, the box does not exist or belongs to another user.</returns>
-    public Task<IReadOnlyList<CardModel>> GetDueAsync(Guid boxId, string userId, DateOnly today,
+    public Task<IReadOnlyList<Card>> GetDueAsync(Guid boxId, string userId, DateOnly today,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -37,5 +37,5 @@ public interface ICardRepository : IBaseRepository<CardModel>
     /// <param name="userId">The identifier of the user who must own the box of the card.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The card, or <c>null</c> if no card with this identifier exists or its box belongs to another user.</returns>
-    public Task<CardModel?> GetOwnedAsync(Guid cardId, string userId, CancellationToken cancellationToken = default);
+    public Task<Card?> GetOwnedAsync(Guid cardId, string userId, CancellationToken cancellationToken = default);
 }

@@ -3,17 +3,17 @@
 /// <summary>
 ///     Represents a flashcard entity within the domain.
 /// </summary>
-public class CardModel : BaseModel
+public class Card : BaseModel
 {
     /// <summary>
-    ///     Initializes a new instance of the <see cref="CardModel" /> class with level 0.
+    ///     Initializes a new instance of the <see cref="Card" /> class with level 0.
     /// </summary>
     /// <param name="boxId">The identifier of the box the card belongs to.</param>
     /// <param name="question">The question shown on the front of the card.</param>
     /// <param name="answer">The answer shown on the back of the card.</param>
     /// <param name="dueDate">The date on which the card is due for its first review.</param>
     /// <exception cref="ArgumentException">Thrown when the question or answer is empty or too long.</exception>
-    public CardModel(Guid boxId, string question, string answer, DateOnly dueDate)
+    public Card(Guid boxId, string question, string answer, DateOnly dueDate)
     {
         ValidateText(question, nameof(question));
         ValidateText(answer, nameof(answer));

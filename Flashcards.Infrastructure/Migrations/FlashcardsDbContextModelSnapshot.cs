@@ -22,7 +22,7 @@ namespace Flashcards.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Flashcards.Domain.Model.BoxModel", b =>
+            modelBuilder.Entity("Flashcards.Domain.Model.Box", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -44,7 +44,7 @@ namespace Flashcards.Infrastructure.Migrations
                     b.ToTable("Boxes");
                 });
 
-            modelBuilder.Entity("Flashcards.Domain.Model.CardModel", b =>
+            modelBuilder.Entity("Flashcards.Domain.Model.Card", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -82,9 +82,9 @@ namespace Flashcards.Infrastructure.Migrations
                     b.ToTable("Cards");
                 });
 
-            modelBuilder.Entity("Flashcards.Domain.Model.CardModel", b =>
+            modelBuilder.Entity("Flashcards.Domain.Model.Card", b =>
                 {
-                    b.HasOne("Flashcards.Domain.Model.BoxModel", null)
+                    b.HasOne("Flashcards.Domain.Model.Box", null)
                         .WithMany()
                         .HasForeignKey("BoxId")
                         .OnDelete(DeleteBehavior.Cascade)

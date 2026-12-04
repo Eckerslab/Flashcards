@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Flashcards.Infrastructure.Repositories;
 
 /// <summary>
-///     Provides Entity Framework Core based persistence for <see cref="BoxModel" /> entities.
+///     Provides Entity Framework Core based persistence for <see cref="Box" /> entities.
 /// </summary>
 /// <param name="dbContext">The request-scoped database context.</param>
 internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
@@ -16,7 +16,7 @@ internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to add.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task AddAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Box value, CancellationToken cancellationToken = default)
     {
         dbContext.Boxes.Add(value);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -27,7 +27,7 @@ internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to delete.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task DeleteAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Box value, CancellationToken cancellationToken = default)
     {
         dbContext.Boxes.Remove(value);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -38,7 +38,7 @@ internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to update.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task UpdateAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Box value, CancellationToken cancellationToken = default)
     {
         if (dbContext.Entry(value).State == EntityState.Detached)
             dbContext.Boxes.Update(value);
@@ -52,7 +52,7 @@ internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
     /// <param name="userId">The identifier of the user who owns the boxes.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The boxes of the user, or an empty list if the user has no boxes.</returns>
-    public async Task<IReadOnlyList<BoxModel>> GetByUserAsync(string userId,
+    public async Task<IReadOnlyList<Box>> GetByUserAsync(string userId,
         CancellationToken cancellationToken = default)
     {
         return await dbContext.Boxes
@@ -69,7 +69,7 @@ internal class BoxRepository(FlashcardsDbContext dbContext) : IBoxRepository
     /// <param name="userId">The identifier of the user who must own the box.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The box, or <c>null</c> if no box with this identifier exists or it belongs to another user.</returns>
-    public async Task<BoxModel?> GetOwnedAsync(Guid boxId, string userId,
+    public async Task<Box?> GetOwnedAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default)
     {
         return await dbContext.Boxes

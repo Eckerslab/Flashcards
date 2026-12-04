@@ -3,15 +3,15 @@
 /// <summary>
 ///     Represents a box that groups flashcards belonging to a user.
 /// </summary>
-public class BoxModel : BaseModel
+public class Box : BaseModel
 {
     /// <summary>
-    ///     Initializes a new instance of the <see cref="BoxModel" /> class.
+    ///     Initializes a new instance of the <see cref="Box" /> class.
     /// </summary>
     /// <param name="name">The display name of the box.</param>
     /// <param name="userId">The identifier of the user who owns the box.</param>
     /// <exception cref="ArgumentException">Thrown when the name is empty or too long, or the user id is empty.</exception>
-    public BoxModel(string name, string userId)
+    public Box(string name, string userId)
     {
         ValidateName(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);

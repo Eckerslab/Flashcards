@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Flashcards.Infrastructure.Repositories;
 
 /// <summary>
-///     Provides Entity Framework Core based persistence for <see cref="CardModel" /> entities.
+///     Provides Entity Framework Core based persistence for <see cref="Card" /> entities.
 /// </summary>
 /// <param name="dbContext">The request-scoped database context.</param>
 internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
@@ -16,7 +16,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// </summary>
     /// <param name="value">The card to add.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task AddAsync(CardModel value, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Card value, CancellationToken cancellationToken = default)
     {
         dbContext.Cards.Add(value);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -27,7 +27,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// </summary>
     /// <param name="value">The card to delete.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task DeleteAsync(CardModel value, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Card value, CancellationToken cancellationToken = default)
     {
         dbContext.Cards.Remove(value);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -38,7 +38,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// </summary>
     /// <param name="value">The card to update.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public async Task UpdateAsync(CardModel value, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Card value, CancellationToken cancellationToken = default)
     {
         if (dbContext.Entry(value).State == EntityState.Detached)
             dbContext.Cards.Update(value);
@@ -54,7 +54,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// <param name="userId">The identifier of the user who must own the box.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The cards of the box, or an empty list if the box has no cards, does not exist or belongs to another user.</returns>
-    public async Task<IReadOnlyList<CardModel>> GetByBoxAsync(Guid boxId, string userId,
+    public async Task<IReadOnlyList<Card>> GetByBoxAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default)
     {
         return await OwnedBy(userId)
@@ -73,7 +73,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// <param name="today">The date to compare the due dates with.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The due cards of the box, or an empty list if no card is due, the box does not exist or belongs to another user.</returns>
-    public async Task<IReadOnlyList<CardModel>> GetDueAsync(Guid boxId, string userId, DateOnly today,
+    public async Task<IReadOnlyList<Card>> GetDueAsync(Guid boxId, string userId, DateOnly today,
         CancellationToken cancellationToken = default)
     {
         return await OwnedBy(userId)
@@ -91,7 +91,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// <param name="userId">The identifier of the user who must own the box of the card.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The card, or <c>null</c> if no card with this identifier exists or its box belongs to another user.</returns>
-    public async Task<CardModel?> GetOwnedAsync(Guid cardId, string userId,
+    public async Task<Card?> GetOwnedAsync(Guid cardId, string userId,
         CancellationToken cancellationToken = default)
     {
         return await OwnedBy(userId)
@@ -104,7 +104,7 @@ internal class CardRepository(FlashcardsDbContext dbContext) : ICardRepository
     /// </summary>
     /// <param name="userId">The identifier of the user who must own the box of the cards.</param>
     /// <returns>A query over the cards of the user.</returns>
-    private IQueryable<CardModel> OwnedBy(string userId)
+    private IQueryable<Card> OwnedBy(string userId)
     {
         return dbContext.Cards
             .Where(c => dbContext.Boxes.Any(b => b.Id == c.BoxId && b.UserId == userId));

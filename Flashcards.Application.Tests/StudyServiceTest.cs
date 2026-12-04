@@ -28,15 +28,15 @@ public class StudyServiceTest
     [Fact]
     public async Task GetDueCardsAsync_OwnBox_ReturnsOnlyDueCardsSortedByDueDate()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        CardModel dueToday = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserA);
+        Card dueToday = store.AddCard(box, TestData.Today);
         store.AddCard(box, TestData.Today.AddDays(1));
-        CardModel overdue = store.AddCard(box, TestData.Today.AddDays(-2));
+        Card overdue = store.AddCard(box, TestData.Today.AddDays(-2));
 
-        Result<IReadOnlyList<CardModel>> result = await service.GetDueCardsAsync(box.Id, TestData.UserA, TestData.Today);
+        Result<IReadOnlyList<Card>> result = await service.GetDueCardsAsync(box.Id, TestData.UserA, TestData.Today);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(new CardModel[] { overdue, dueToday }, result.Value);
+        Assert.Equal(new Card[] { overdue, dueToday }, result.Value);
     }
 
     /// <summary>
@@ -45,10 +45,10 @@ public class StudyServiceTest
     [Fact]
     public async Task GetDueCardsAsync_BoxOfOtherUser_ReturnsNotFound()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
+        Box box = store.AddBox(TestData.UserB);
         store.AddCard(box, TestData.Today);
 
-        Result<IReadOnlyList<CardModel>> result = await service.GetDueCardsAsync(box.Id, TestData.UserA, TestData.Today);
+        Result<IReadOnlyList<Card>> result = await service.GetDueCardsAsync(box.Id, TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotFound, result.Error);
     }
@@ -59,8 +59,8 @@ public class StudyServiceTest
     [Fact]
     public async Task AnswerAsync_CorrectAndDue_RaisesLevel()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserA);
+        Card card = store.AddCard(box, TestData.Today);
 
         Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 
@@ -75,8 +75,8 @@ public class StudyServiceTest
     [Fact]
     public async Task AnswerAsync_CardOfOtherUser_ReturnsNotFoundAndKeepsLearningState()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserB);
+        Card card = store.AddCard(box, TestData.Today);
 
         Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 
@@ -104,9 +104,9 @@ public class StudyServiceTest
     [Fact]
     public async Task AnswerAsync_NotDue_ReturnsNotDueAndKeepsLearningState()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
+        Box box = store.AddBox(TestData.UserA);
         DateOnly tomorrow = TestData.Today.AddDays(1);
-        CardModel card = store.AddCard(box, tomorrow);
+        Card card = store.AddCard(box, tomorrow);
 
         Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 

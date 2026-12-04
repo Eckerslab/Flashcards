@@ -28,16 +28,16 @@ public class CardServiceTest
     [Fact]
     public async Task GetByBoxAsync_OwnBox_ReturnsCardsOfBoxSortedByQuestion()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        BoxModel otherBox = store.AddBox(TestData.UserA, "Databases");
-        CardModel second = store.AddCard(box, TestData.Today, "What is UDP?");
+        Box box = store.AddBox(TestData.UserA);
+        Box otherBox = store.AddBox(TestData.UserA, "Databases");
+        Card second = store.AddCard(box, TestData.Today, "What is UDP?");
         store.AddCard(otherBox, TestData.Today, "What is SQL?");
-        CardModel first = store.AddCard(box, TestData.Today, "What is TCP?");
+        Card first = store.AddCard(box, TestData.Today, "What is TCP?");
 
-        Result<IReadOnlyList<CardModel>> result = await service.GetByBoxAsync(box.Id, TestData.UserA);
+        Result<IReadOnlyList<Card>> result = await service.GetByBoxAsync(box.Id, TestData.UserA);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(new CardModel[] { first, second }, result.Value);
+        Assert.Equal(new Card[] { first, second }, result.Value);
     }
 
     /// <summary>
@@ -46,10 +46,10 @@ public class CardServiceTest
     [Fact]
     public async Task GetByBoxAsync_BoxOfOtherUser_ReturnsNotFound()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
+        Box box = store.AddBox(TestData.UserB);
         store.AddCard(box, TestData.Today);
 
-        Result<IReadOnlyList<CardModel>> result = await service.GetByBoxAsync(box.Id, TestData.UserA);
+        Result<IReadOnlyList<Card>> result = await service.GetByBoxAsync(box.Id, TestData.UserA);
 
         Assert.Equal(ResultError.NotFound, result.Error);
     }
@@ -60,13 +60,13 @@ public class CardServiceTest
     [Fact]
     public async Task CreateAsync_OwnBox_AddsCardDueToday()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
+        Box box = store.AddBox(TestData.UserA);
 
-        Result<CardModel> result =
+        Result<Card> result =
             await service.CreateAsync(box.Id, "Question", "Answer", TestData.UserA, TestData.Today);
 
         Assert.True(result.IsSuccess);
-        CardModel card = Assert.Single(store.Cards);
+        Card card = Assert.Single(store.Cards);
         Assert.Same(card, result.Value);
         Assert.Equal(box.Id, card.BoxId);
         Assert.Equal(0, card.Level);
@@ -79,9 +79,9 @@ public class CardServiceTest
     [Fact]
     public async Task CreateAsync_BoxOfOtherUser_ReturnsNotFoundAndAddsNoCard()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
+        Box box = store.AddBox(TestData.UserB);
 
-        Result<CardModel> result =
+        Result<Card> result =
             await service.CreateAsync(box.Id, "Question", "Answer", TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotFound, result.Error);
@@ -94,7 +94,7 @@ public class CardServiceTest
     [Fact]
     public async Task CreateAsync_UnknownBox_ReturnsNotFoundAndAddsNoCard()
     {
-        Result<CardModel> result =
+        Result<Card> result =
             await service.CreateAsync(Guid.NewGuid(), "Question", "Answer", TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotFound, result.Error);
@@ -109,11 +109,11 @@ public class CardServiceTest
     [Theory]
     [InlineData(0, 10)]
     [InlineData(10, 0)]
-    [InlineData(CardModel.MaxTextLength + 1, 10)]
-    [InlineData(10, CardModel.MaxTextLength + 1)]
+    [InlineData(Card.MaxTextLength + 1, 10)]
+    [InlineData(10, Card.MaxTextLength + 1)]
     public async Task CreateAsync_InvalidText_ThrowsArgumentException(int questionLength, int answerLength)
     {
-        BoxModel box = store.AddBox(TestData.UserA);
+        Box box = store.AddBox(TestData.UserA);
         string question = new string('q', questionLength);
         string answer = new string('a', answerLength);
 
@@ -129,8 +129,8 @@ public class CardServiceTest
     [Fact]
     public async Task EditAsync_OwnCard_ChangesTextAndKeepsLearningState()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserA);
+        Card card = store.AddCard(box, TestData.Today);
         card.RecordAnswer(true, TestData.Today);
         int level = card.Level;
         DateOnly dueDate = card.DueDate;
@@ -150,8 +150,8 @@ public class CardServiceTest
     [Fact]
     public async Task EditAsync_CardOfOtherUser_ReturnsNotFoundAndKeepsText()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
-        CardModel card = store.AddCard(box, TestData.Today, "Old question");
+        Box box = store.AddBox(TestData.UserB);
+        Card card = store.AddCard(box, TestData.Today, "Old question");
 
         Result result = await service.EditAsync(card.Id, "New question", "New answer", TestData.UserA);
 
@@ -165,8 +165,8 @@ public class CardServiceTest
     [Fact]
     public async Task EditAsync_EmptyQuestion_ThrowsArgumentExceptionAndKeepsText()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        CardModel card = store.AddCard(box, TestData.Today, "Old question");
+        Box box = store.AddBox(TestData.UserA);
+        Card card = store.AddCard(box, TestData.Today, "Old question");
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             service.EditAsync(card.Id, "", "New answer", TestData.UserA));
@@ -180,8 +180,8 @@ public class CardServiceTest
     [Fact]
     public async Task DeleteAsync_OwnCard_RemovesCard()
     {
-        BoxModel box = store.AddBox(TestData.UserA);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserA);
+        Card card = store.AddCard(box, TestData.Today);
 
         Result result = await service.DeleteAsync(card.Id, TestData.UserA);
 
@@ -195,8 +195,8 @@ public class CardServiceTest
     [Fact]
     public async Task DeleteAsync_CardOfOtherUser_ReturnsNotFoundAndKeepsCard()
     {
-        BoxModel box = store.AddBox(TestData.UserB);
-        CardModel card = store.AddCard(box, TestData.Today);
+        Box box = store.AddBox(TestData.UserB);
+        Card card = store.AddCard(box, TestData.Today);
 
         Result result = await service.DeleteAsync(card.Id, TestData.UserA);
 

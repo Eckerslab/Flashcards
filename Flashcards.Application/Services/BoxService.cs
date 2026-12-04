@@ -19,9 +19,9 @@ public class BoxService(IBoxRepository boxRepository)
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The created box.</returns>
     /// <exception cref="ArgumentException">Thrown when the name is empty or too long, or the user id is empty.</exception>
-    public async Task<BoxModel> CreateAsync(string name, string userId, CancellationToken cancellationToken = default)
+    public async Task<Box> CreateAsync(string name, string userId, CancellationToken cancellationToken = default)
     {
-        BoxModel box = new BoxModel(name, userId);
+        Box box = new Box(name, userId);
         await boxRepository.AddAsync(box, cancellationToken);
         return box;
     }
@@ -38,7 +38,7 @@ public class BoxService(IBoxRepository boxRepository)
     public async Task<Result> RenameAsync(Guid boxId, string name, string userId,
         CancellationToken cancellationToken = default)
     {
-        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        Box? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result.NotFound();
 
@@ -56,7 +56,7 @@ public class BoxService(IBoxRepository boxRepository)
     /// <returns>A successful result, or <see cref="ResultError.NotFound" /> if the box does not exist or belongs to another user.</returns>
     public async Task<Result> DeleteAsync(Guid boxId, string userId, CancellationToken cancellationToken = default)
     {
-        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        Box? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
         if (box is null)
             return Result.NotFound();
 
@@ -70,7 +70,7 @@ public class BoxService(IBoxRepository boxRepository)
     /// <param name="userId">The identifier of the user who owns the boxes.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The boxes of the user, or an empty list if the user has no boxes.</returns>
-    public Task<IReadOnlyList<BoxModel>> GetAllAsync(string userId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Box>> GetAllAsync(string userId, CancellationToken cancellationToken = default)
     {
         return boxRepository.GetByUserAsync(userId, cancellationToken);
     }
@@ -82,10 +82,10 @@ public class BoxService(IBoxRepository boxRepository)
     /// <param name="userId">The identifier of the user who must own the box.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>A result that holds the box, or <see cref="ResultError.NotFound" /> if the box does not exist or belongs to another user.</returns>
-    public async Task<Result<BoxModel>> GetAsync(Guid boxId, string userId,
+    public async Task<Result<Box>> GetAsync(Guid boxId, string userId,
         CancellationToken cancellationToken = default)
     {
-        BoxModel? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
-        return box is null ? Result<BoxModel>.NotFound() : Result<BoxModel>.Success(box);
+        Box? box = await boxRepository.GetOwnedAsync(boxId, userId, cancellationToken);
+        return box is null ? Result<Box>.NotFound() : Result<Box>.Success(box);
     }
 }

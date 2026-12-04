@@ -15,7 +15,7 @@ internal sealed class FakeBoxRepository(FakeStore store) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to add.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task AddAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public Task AddAsync(Box value, CancellationToken cancellationToken = default)
     {
         store.Boxes.Add(value);
         return Task.CompletedTask;
@@ -26,7 +26,7 @@ internal sealed class FakeBoxRepository(FakeStore store) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to delete.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task DeleteAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public Task DeleteAsync(Box value, CancellationToken cancellationToken = default)
     {
         store.Boxes.Remove(value);
         store.Cards.RemoveAll(c => c.BoxId == value.Id);
@@ -38,7 +38,7 @@ internal sealed class FakeBoxRepository(FakeStore store) : IBoxRepository
     /// </summary>
     /// <param name="value">The box to update.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    public Task UpdateAsync(BoxModel value, CancellationToken cancellationToken = default)
+    public Task UpdateAsync(Box value, CancellationToken cancellationToken = default)
     {
         return Task.CompletedTask;
     }
@@ -49,9 +49,9 @@ internal sealed class FakeBoxRepository(FakeStore store) : IBoxRepository
     /// <param name="userId">The identifier of the user who owns the boxes.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The boxes of the user, or an empty list if the user has no boxes.</returns>
-    public Task<IReadOnlyList<BoxModel>> GetByUserAsync(string userId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Box>> GetByUserAsync(string userId, CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<BoxModel> boxes = store.Boxes
+        IReadOnlyList<Box> boxes = store.Boxes
             .Where(b => b.UserId == userId)
             .OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
@@ -65,9 +65,9 @@ internal sealed class FakeBoxRepository(FakeStore store) : IBoxRepository
     /// <param name="userId">The identifier of the user who must own the box.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The box, or <c>null</c> if no box with this identifier exists or it belongs to another user.</returns>
-    public Task<BoxModel?> GetOwnedAsync(Guid boxId, string userId, CancellationToken cancellationToken = default)
+    public Task<Box?> GetOwnedAsync(Guid boxId, string userId, CancellationToken cancellationToken = default)
     {
-        BoxModel? box = store.Boxes.FirstOrDefault(b => b.Id == boxId && b.UserId == userId);
+        Box? box = store.Boxes.FirstOrDefault(b => b.Id == boxId && b.UserId == userId);
         return Task.FromResult(box);
     }
 }
