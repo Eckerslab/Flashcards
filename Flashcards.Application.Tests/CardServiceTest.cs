@@ -55,6 +55,35 @@ public class CardServiceTest
     }
 
     /// <summary>
+    ///     Verifies that the owner gets a single card of their box.
+    /// </summary>
+    [Fact]
+    public async Task GetAsync_OwnCard_ReturnsCard()
+    {
+        Box box = store.AddBox(TestData.UserA);
+        Card card = store.AddCard(box, TestData.Today);
+
+        Result<Card> result = await service.GetAsync(card.Id, TestData.UserA);
+
+        Assert.True(result.IsSuccess);
+        Assert.Same(card, result.Value);
+    }
+
+    /// <summary>
+    ///     Verifies that a user cannot get a card in a box of another user.
+    /// </summary>
+    [Fact]
+    public async Task GetAsync_CardOfOtherUser_ReturnsNotFound()
+    {
+        Box box = store.AddBox(TestData.UserB);
+        Card card = store.AddCard(box, TestData.Today);
+
+        Result<Card> result = await service.GetAsync(card.Id, TestData.UserA);
+
+        Assert.Equal(ResultError.NotFound, result.Error);
+    }
+
+    /// <summary>
     ///     Verifies that a new card is added to the box of the owner, starts at level 0 and is due on the passed date.
     /// </summary>
     [Fact]

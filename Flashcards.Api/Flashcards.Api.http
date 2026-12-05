@@ -1,6 +1,93 @@
 @Flashcards.Api_HostAddress = http://localhost:5088
+@boxId = 00000000-0000-0000-0000-000000000000
+@cardId = 00000000-0000-0000-0000-000000000000
 
-GET {{Flashcards.Api_HostAddress}}/weatherforecast/
+### Get all boxes of the current user
+GET {{Flashcards.Api_HostAddress}}/api/boxes
 Accept: application/json
 
-###
+### Create a box (expect 201 with Location header); copy the returned id into @boxId
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+{
+  "name": "Englisch Vokabeln"
+}
+
+### Create a box with an empty name (expect 400)
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+### Get one box (expect 200, or 404 for an unknown id)
+GET {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}
+Accept: application/json
+
+### Rename a box (expect 204)
+PUT {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}
+Content-Type: application/json
+
+{
+  "name": "Englisch Vokabeln B2"
+}
+
+### Delete a box (expect 204, then 404 on a second call)
+DELETE {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}
+
+### Get a box that does not exist (expect 404)
+GET {{Flashcards.Api_HostAddress}}/api/boxes/11111111-1111-1111-1111-111111111111
+Accept: application/json
+
+### Get all cards of a box (expect 200, or 404 for a foreign or unknown box)
+GET {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}/cards
+Accept: application/json
+
+### Create a card in a box (expect 201 with Location header); copy the returned id into @cardId
+POST {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}/cards
+Content-Type: application/json
+
+{
+  "question": "What is TCP?",
+  "answer": "Transmission Control Protocol"
+}
+
+### Create a card with an empty answer (expect 400)
+POST {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}/cards
+Content-Type: application/json
+
+{
+  "question": "What is UDP?",
+  "answer": ""
+}
+
+### Create a card in a box that does not exist (expect 404)
+POST {{Flashcards.Api_HostAddress}}/api/boxes/11111111-1111-1111-1111-111111111111/cards
+Content-Type: application/json
+
+{
+  "question": "What is UDP?",
+  "answer": "User Datagram Protocol"
+}
+
+### Get one card (expect 200, or 404 for an unknown id)
+GET {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}
+Accept: application/json
+
+### Edit a card (expect 204; level and due date stay the same)
+PUT {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}
+Content-Type: application/json
+
+{
+  "question": "What does TCP stand for?",
+  "answer": "Transmission Control Protocol"
+}
+
+### Delete a card (expect 204, then 404 on a second call)
+DELETE {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}
+
+### Get a card that does not exist (expect 404)
+GET {{Flashcards.Api_HostAddress}}/api/cards/11111111-1111-1111-1111-111111111111
+Accept: application/json

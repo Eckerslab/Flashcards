@@ -31,6 +31,19 @@ public class CardService(IBoxRepository boxRepository, ICardRepository cardRepos
     }
 
     /// <summary>
+    /// Gets a single card of a user.
+    /// </summary>
+    /// <param name="cardId">The unique identifier of the card.</param>
+    /// <param name="userId">The identifier of the user who must own the box of the card.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>A result that holds the card, or <see cref="ResultError.NotFound" /> if the card does not exist or its box belongs to another user.</returns>
+    public async Task<Result<Card>> GetAsync(Guid cardId, string userId, CancellationToken cancellationToken = default)
+    {
+        Card? card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
+        return card is null ? Result<Card>.NotFound() : Result<Card>.Success(card);
+    }
+
+    /// <summary>
     /// Creates a new card in a box of a user and saves it. The new card is due on the given date.
     /// </summary>
     /// <param name="boxId">The unique identifier of the box the card is added to.</param>
