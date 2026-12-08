@@ -54,7 +54,7 @@ public class StudyServiceTest
     }
 
     /// <summary>
-    ///     Verifies that a correct answer on a due card is passed to the domain and changes the learning state.
+    ///     Verifies that a correct answer on a due card is passed to the domain and the changed card is returned.
     /// </summary>
     [Fact]
     public async Task AnswerAsync_CorrectAndDue_RaisesLevel()
@@ -62,11 +62,12 @@ public class StudyServiceTest
         Box box = store.AddBox(TestData.UserA);
         Card card = store.AddCard(box, TestData.Today);
 
-        Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
+        Result<Card> result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(1, card.Level);
-        Assert.Equal(TestData.Today.AddDays(1), card.DueDate);
+        Assert.Same(card, result.Value);
+        Assert.Equal(1, result.Value.Level);
+        Assert.Equal(TestData.Today.AddDays(1), result.Value.DueDate);
     }
 
     /// <summary>
@@ -78,7 +79,7 @@ public class StudyServiceTest
         Box box = store.AddBox(TestData.UserB);
         Card card = store.AddCard(box, TestData.Today);
 
-        Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
+        Result<Card> result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotFound, result.Error);
         Assert.Equal(0, card.Level);
@@ -92,7 +93,7 @@ public class StudyServiceTest
     [Fact]
     public async Task AnswerAsync_UnknownCard_ReturnsNotFound()
     {
-        Result result = await service.AnswerAsync(Guid.NewGuid(), true, TestData.UserA, TestData.Today);
+        Result<Card> result = await service.AnswerAsync(Guid.NewGuid(), true, TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotFound, result.Error);
     }
@@ -108,7 +109,7 @@ public class StudyServiceTest
         DateOnly tomorrow = TestData.Today.AddDays(1);
         Card card = store.AddCard(box, tomorrow);
 
-        Result result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
+        Result<Card> result = await service.AnswerAsync(card.Id, true, TestData.UserA, TestData.Today);
 
         Assert.Equal(ResultError.NotDue, result.Error);
         Assert.Equal(0, card.Level);

@@ -91,3 +91,43 @@ DELETE {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}
 ### Get a card that does not exist (expect 404)
 GET {{Flashcards.Api_HostAddress}}/api/cards/11111111-1111-1111-1111-111111111111
 Accept: application/json
+
+
+### Get the due cards of a box (expect 200; an empty list if no card is due)
+GET {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}/due-cards
+Accept: application/json
+
+### Get the due cards of a box that does not exist (expect 404)
+GET {{Flashcards.Api_HostAddress}}/api/boxes/11111111-1111-1111-1111-111111111111/due-cards
+Accept: application/json
+
+### Answer a due card correctly (expect 200 with level 1 and a due date of tomorrow)
+POST {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}/answers
+Content-Type: application/json
+
+{
+  "isCorrect": true
+}
+
+### Send the same answer again (expect 409, the card is not due anymore; POST is not idempotent)
+POST {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}/answers
+Content-Type: application/json
+
+{
+  "isCorrect": true
+}
+
+### Answer a card that does not exist (expect 404)
+POST {{Flashcards.Api_HostAddress}}/api/cards/11111111-1111-1111-1111-111111111111/answers
+Content-Type: application/json
+
+{
+  "isCorrect": true
+}
+
+### Answer without a value (expect 400, a missing value is not treated as a wrong answer)
+POST {{Flashcards.Api_HostAddress}}/api/cards/{{cardId}}/answers
+Content-Type: application/json
+
+{
+}

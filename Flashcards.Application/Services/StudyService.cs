@@ -39,19 +39,19 @@ public class StudyService(IBoxRepository boxRepository, ICardRepository cardRepo
     /// <param name="userId">The identifier of the user who must own the box of the card.</param>
     /// <param name="today">The current date, on which the answer was given.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>A successful result, <see cref="ResultError.NotFound" /> if the card does not exist or its box belongs to another user, or <see cref="ResultError.NotDue" /> if the card is not due on <paramref name="today" />.</returns>
-    public async Task<Result> AnswerAsync(Guid cardId, bool isCorrect, string userId, DateOnly today,
+    /// <returns>A result that holds the answered card with its new learning level and due date, <see cref="ResultError.NotFound" /> if the card does not exist or its box belongs to another user, or <see cref="ResultError.NotDue" /> if the card is not due on <paramref name="today" />.</returns>
+    public async Task<Result<Card>> AnswerAsync(Guid cardId, bool isCorrect, string userId, DateOnly today,
         CancellationToken cancellationToken = default)
     {
         Card? card = await cardRepository.GetOwnedAsync(cardId, userId, cancellationToken);
         if (card is null)
-            return Result.NotFound();
+            return Result<Card>.NotFound();
 
         if (!card.IsDue(today))
-            return Result.NotDue();
+            return Result<Card>.NotDue();
 
         card.RecordAnswer(isCorrect, today);
         await cardRepository.UpdateAsync(card, cancellationToken);
-        return Result.Success();
+        return Result<Card>.Success(card);
     }
 }

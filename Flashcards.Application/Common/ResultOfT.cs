@@ -54,4 +54,13 @@ public sealed class Result<T>
     {
         return new Result<T>(default, ResultError.NotFound);
     }
+
+    /// <summary>
+    /// Creates a result for an operation on a card that is not due yet.
+    /// </summary>
+    /// <returns>A result with <see cref="ResultError.NotDue" /> and no value.</returns>
+    public static Result<T> NotDue()
+    {
+        return new Result<T>(default, ResultError.NotDue);
+    }
 }

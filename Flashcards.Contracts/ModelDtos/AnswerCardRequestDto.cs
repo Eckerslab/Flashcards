@@ -6,7 +6,8 @@ namespace Flashcards.Contracts.ModelDtos;
 public class AnswerCardRequestDto
 {
     /// <summary>
-    ///     Gets whether the card was answered correctly.
+    ///     Gets whether the card was answered correctly. The value is required, so that a missing value is rejected
+    ///     with 400 instead of being treated as a wrong answer.
     /// </summary>
-    public bool IsCorrect { get; init; }
+    public required bool IsCorrect { get; init; }
 }
