@@ -131,3 +131,58 @@ Content-Type: application/json
 
 {
 }
+
+### --- Error responses (T3-6): every error comes as ProblemDetails (application/problem+json) ---
+
+### Create a box with a name of 101 characters (expect 400 with a field error for "Name")
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+{
+  "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+}
+
+### Create a box with a name of only white space (expect 400, not 500 from the domain)
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+{
+  "name": "   "
+}
+
+### Create a box without a body (expect 400)
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+### Create a box with invalid JSON (expect 400 without internal type names in the message)
+POST {{Flashcards.Api_HostAddress}}/api/boxes
+Content-Type: application/json
+
+{
+  "name":
+}
+
+### Create a card with an empty question (expect 400 with a field error for "Question")
+POST {{Flashcards.Api_HostAddress}}/api/boxes/{{boxId}}/cards
+Content-Type: application/json
+
+{
+  "question": "",
+  "answer": "User Datagram Protocol"
+}
+
+### Rename a box that does not exist (expect 404 as ProblemDetails with a title)
+PUT {{Flashcards.Api_HostAddress}}/api/boxes/11111111-1111-1111-1111-111111111111
+Content-Type: application/json
+
+{
+  "name": "Unknown"
+}
+
+### Call a route that does not exist (expect 404 as ProblemDetails)
+GET {{Flashcards.Api_HostAddress}}/api/unknown
+Accept: application/json
+
+### Call a route with a method it does not support (expect 405 as ProblemDetails)
+PATCH {{Flashcards.Api_HostAddress}}/api/boxes
+Accept: application/json
