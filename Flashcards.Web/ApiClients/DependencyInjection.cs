@@ -24,6 +24,7 @@ public static class DependencyInjection
 
         services.AddHttpClient<IBoxApiClient, BoxApiClient>(ConfigureApiClient);
         services.AddHttpClient<ICardApiClient, CardApiClient>(ConfigureApiClient);
+        services.AddHttpClient<IStudyApiClient, StudyApiClient>(ConfigureApiClient);
 
         return services;
     }

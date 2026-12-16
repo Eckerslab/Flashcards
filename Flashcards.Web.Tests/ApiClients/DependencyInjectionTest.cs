@@ -45,6 +45,23 @@ public class DependencyInjectionTest
     }
 
     /// <summary>
+    ///     Verifies that the client of the study endpoints gets the base address and the timeout from the
+    ///     configuration.
+    /// </summary>
+    [Fact]
+    public void AddFlashcardsApi_WithValidSettings_ConfiguresStudyClientFromConfiguration()
+    {
+        using ServiceProvider provider = BuildProvider("https://api.example.test/", "12");
+        IHttpClientFactory factory = provider.GetRequiredService<IHttpClientFactory>();
+
+        HttpClient client = factory.CreateClient(nameof(IStudyApiClient));
+
+        Assert.Equal(new Uri("https://api.example.test/"), client.BaseAddress);
+        Assert.Equal(TimeSpan.FromSeconds(12), client.Timeout);
+        Assert.NotNull(provider.GetRequiredService<IStudyApiClient>());
+    }
+
+    /// <summary>
     ///     Verifies that invalid settings are rejected when they are read, which happens on start because of
     ///     <c>ValidateOnStart</c>.
     /// </summary>

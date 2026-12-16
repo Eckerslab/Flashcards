@@ -220,6 +220,21 @@ public class CardApiClientTest
     }
 
     /// <summary>
+    ///     Verifies that a 409 for a call without value returns <see cref="ApiError.Conflict" /> instead of throwing,
+    ///     so the response reader treats 409 the same way for every client.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsync_WithConflict_ReturnsConflict()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.Conflict);
+        CardApiClient client = new(handler.CreateClient());
+
+        ApiResult result = await client.DeleteAsync(CardId, CancellationToken.None);
+
+        Assert.Equal(ApiError.Conflict, result.Error);
+    }
+
+    /// <summary>
     ///     Checks the method and the path of the last request the stub received.
     /// </summary>
     /// <param name="handler">The stub that played the API.</param>

@@ -23,8 +23,8 @@ internal static class ApiResponseReader
     /// <param name="response">The response of the API.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>
-    ///     The value on success, <see cref="ApiError.NotFound" /> for 404 and <see cref="ApiError.Validation" />
-    ///     with the field errors for 400.
+    ///     The value on success, <see cref="ApiError.NotFound" /> for 404, <see cref="ApiError.Validation" /> with
+    ///     the field errors for 400 and <see cref="ApiError.Conflict" /> for 409.
     /// </returns>
     /// <exception cref="HttpRequestException">Thrown for every other unsuccessful status code.</exception>
     /// <exception cref="JsonException">Thrown when a successful response has no value.</exception>
@@ -37,6 +37,9 @@ internal static class ApiResponseReader
         if (response.StatusCode == HttpStatusCode.BadRequest)
             return ApiResult<T>.Validation(await ReadValidationErrorsAsync(response, cancellationToken));
 
+        if (response.StatusCode == HttpStatusCode.Conflict)
+            return ApiResult<T>.Conflict();
+
         T value = await ReadValueAsync<T>(response, cancellationToken);
         return ApiResult<T>.Success(value);
     }
@@ -47,8 +50,8 @@ internal static class ApiResponseReader
     /// <param name="response">The response of the API.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>
-    ///     Success, <see cref="ApiError.NotFound" /> for 404 and <see cref="ApiError.Validation" /> with the field
-    ///     errors for 400.
+    ///     Success, <see cref="ApiError.NotFound" /> for 404, <see cref="ApiError.Validation" /> with the field
+    ///     errors for 400 and <see cref="ApiError.Conflict" /> for 409.
     /// </returns>
     /// <exception cref="HttpRequestException">Thrown for every other unsuccessful status code.</exception>
     public static async Task<ApiResult> ReadAsync(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -58,6 +61,9 @@ internal static class ApiResponseReader
 
         if (response.StatusCode == HttpStatusCode.BadRequest)
             return ApiResult.Validation(await ReadValidationErrorsAsync(response, cancellationToken));
+
+        if (response.StatusCode == HttpStatusCode.Conflict)
+            return ApiResult.Conflict();
 
         response.EnsureSuccessStatusCode();
         return ApiResult.Success();

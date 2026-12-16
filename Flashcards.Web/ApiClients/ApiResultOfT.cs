@@ -74,4 +74,14 @@ public sealed class ApiResult<T>
         ArgumentNullException.ThrowIfNull(validationErrors);
         return new ApiResult<T>(default, ApiError.Validation, validationErrors);
     }
+
+    /// <summary>
+    ///     Creates a result for a call that conflicts with the current state of the resource, for example an answer
+    ///     to a card that is no longer due.
+    /// </summary>
+    /// <returns>A result with <see cref="ApiError.Conflict" /> and no value.</returns>
+    public static ApiResult<T> Conflict()
+    {
+        return new ApiResult<T>(default, ApiError.Conflict, ReadOnlyDictionary<string, string[]>.Empty);
+    }
 }

@@ -1,0 +1,57 @@
+@model LearnViewModel
+@{
+    ViewData["Title"] = $"Lernen – {Model.BoxName}";
+}
+
+<p class="mb-2">
+    <a asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
+</p>
+
+<h1 class="mb-3">Lernen: „@Model.BoxName“</h1>
+
+@if (Model.StatusMessage is not null)
+{
+    <div class="alert alert-info" role="status">@Model.StatusMessage</div>
+}
+
+@if (Model.Card is null)
+{
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h4">Für heute fertig</h2>
+            <p>In dieser Box ist heute keine Karte fällig.</p>
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary" asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
+                <a class="btn btn-outline-secondary" asp-controller="Cards" asp-action="Index"
+                   asp-route-boxId="@Model.BoxId">Karten verwalten</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-body-secondary">
+        @(Model.DueCount == 1 ? "Noch 1 Karte fällig" : $"Noch {Model.DueCount} Karten fällig")
+    </p>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="small text-body-secondary">Frage</div>
+            <div class="text-multiline fs-5">@Model.Card.Question</div>
+
+            <details class="learn-answer mt-3">
+                <summary>Antwort anzeigen</summary>
+                <div class="small text-body-secondary mt-2">Antwort</div>
+                <div class="text-multiline fs-5">@Model.Card.Answer</div>
+
+                <form asp-action="Answer" asp-route-boxId="@Model.BoxId" method="post" class="d-flex gap-2 mt-3">
+                    <input type="hidden" name="CardId" value="@Model.Card.Id" />
+                    <button type="submit" name="IsCorrect" value="true" class="btn btn-success">Gewusst</button>
+                    <button type="submit" name="IsCorrect" value="false" class="btn btn-outline-danger">
+                        Nicht gewusst
+                    </button>
+                </form>
+            </details>
+        </div>
+    </div>
+}

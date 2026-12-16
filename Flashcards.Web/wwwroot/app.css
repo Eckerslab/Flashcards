@@ -36,3 +36,7 @@ a, .btn-link {
 .text-multiline {
     white-space: pre-line;
 }
+
+.learn-answer > summary {
+    cursor: pointer;
+}
