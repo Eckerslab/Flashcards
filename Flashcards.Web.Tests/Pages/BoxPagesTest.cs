@@ -7,7 +7,7 @@ namespace Flashcards.Web.Tests.Pages;
 ///     Contains integration tests that request the box pages through the whole pipeline: routing, antiforgery,
 ///     status code pages and the rendering of the views.
 /// </summary>
-public class BoxPagesTest(BoxPagesFactory factory) : IClassFixture<BoxPagesFactory>
+public class BoxPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFactory>
 {
     /// <summary>
     ///     The name of the hidden form field that the form tag helper writes the request token into.

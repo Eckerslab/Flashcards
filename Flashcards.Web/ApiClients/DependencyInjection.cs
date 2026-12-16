@@ -23,6 +23,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddHttpClient<IBoxApiClient, BoxApiClient>(ConfigureApiClient);
+        services.AddHttpClient<ICardApiClient, CardApiClient>(ConfigureApiClient);
 
         return services;
     }

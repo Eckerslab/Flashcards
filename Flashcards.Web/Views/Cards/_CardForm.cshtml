@@ -1,0 +1,13 @@
+@model CardFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="Question" class="form-label"></label>
+    <textarea asp-for="Question" class="form-control" rows="3" autofocus></textarea>
+    <span asp-validation-for="Question" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Answer" class="form-label"></label>
+    <textarea asp-for="Answer" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Answer" class="text-danger"></span>
+</div>

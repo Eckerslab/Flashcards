@@ -25,6 +25,8 @@ else
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <span>@box.Name</span>
                 <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Cards" asp-action="Index"
+                       asp-route-boxId="@box.Id" aria-label="Karten der Box @box.Name">Karten</a>
                     <a class="btn btn-sm btn-outline-secondary" asp-action="Rename" asp-route-id="@box.Id"
                        aria-label="Box @box.Name umbenennen">Umbenennen</a>
                     <form asp-action="Delete" asp-route-id="@box.Id" method="post">

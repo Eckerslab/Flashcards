@@ -1,0 +1,12 @@
+@model CardFormViewModel
+@{
+    ViewData["Title"] = "Neue Karte";
+}
+
+<h1>Neue Karte</h1>
+
+<form asp-action="Create" asp-route-boxId="@Model.BoxId" method="post">
+    <partial name="_CardForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Anlegen</button>
+    <a class="btn btn-link" asp-action="Index" asp-route-boxId="@Model.BoxId">Abbrechen</a>
+</form>

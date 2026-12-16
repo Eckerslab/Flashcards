@@ -1,0 +1,53 @@
+@model CardListViewModel
+@{
+    ViewData["Title"] = $"Karten – {Model.BoxName}";
+}
+
+<p class="mb-2">
+    <a asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
+</p>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Karten in „@Model.BoxName“</h1>
+    <a class="btn btn-primary" asp-action="Create" asp-route-boxId="@Model.BoxId">Neue Karte</a>
+</div>
+
+@if (Model.StatusMessage is not null)
+{
+    <div class="alert alert-success" role="status">@Model.StatusMessage</div>
+}
+
+@if (Model.Cards.Count == 0)
+{
+    <p>Diese Box enthält noch keine Karten. Lege die erste Karte an.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (CardListItemViewModel card in Model.Cards)
+        {
+            <li class="list-group-item">
+                <div class="row g-2 align-items-start">
+                    <div class="col-md-5">
+                        <div class="small text-body-secondary">Frage</div>
+                        <div class="text-multiline">@card.Question</div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="small text-body-secondary">Antwort</div>
+                        <div class="text-multiline">@card.Answer</div>
+                        <div class="small text-body-secondary mt-1">Fällig am @card.DueDate.ToString("dd.MM.yyyy")</div>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2 justify-content-md-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@card.Id"
+                           aria-label="Karte @card.Question bearbeiten">Bearbeiten</a>
+                        <form asp-action="Delete" asp-route-id="@card.Id" method="post">
+                            <input type="hidden" name="boxId" value="@Model.BoxId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    aria-label="Karte @card.Question löschen">Löschen</button>
+                        </form>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}
