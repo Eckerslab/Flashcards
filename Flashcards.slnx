@@ -14,5 +14,6 @@
     <Project Path="Flashcards.Api.Tests/Flashcards.Api.Tests.csproj" />
     <Project Path="Flashcards.Application.Tests/Flashcards.Application.Tests.csproj" />
     <Project Path="Flashcards.Domain.Tests/Flashcards.Domain.Tests.csproj" />
+    <Project Path="Flashcards.Web.Tests/Flashcards.Web.Tests.csproj" />
   </Folder>
 </Solution>
