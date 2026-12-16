@@ -1,8 +1,10 @@
+using Flashcards.Web.ApiClients;
 using Microsoft.AspNetCore.Mvc;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+builder.Services.AddFlashcardsApi(builder.Configuration);
 
 WebApplication app = builder.Build();
 
