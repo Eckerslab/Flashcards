@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Flashcards.Web.Controllers;
 
 /// <summary>
-///     Provides the start page and the error page of the web application.
+///     Provides the start page, the error page and the status code page of the web application.
 /// </summary>
 public class HomeController : Controller
 {
@@ -36,5 +36,25 @@ public class HomeController : Controller
             RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
         };
         return View(errorViewModel);
+    }
+
+    /// <summary>
+    ///     Shows a page for an error status code without content, for example 404 for an unknown URL or a box that
+    ///     does not exist. The status code pages middleware re-executes this action with the HTTP method of the failed
+    ///     request, so POST is accepted as well. The antiforgery check is skipped, because a request rejected for a
+    ///     missing token would otherwise fail again here and show no page.
+    /// </summary>
+    /// <param name="statusCode">The status code of the failed request.</param>
+    /// <returns>The status page view.</returns>
+    [HttpGet("Home/Status/{statusCode:int}")]
+    [HttpPost("Home/Status/{statusCode:int}")]
+    [IgnoreAntiforgeryToken]
+    public IActionResult Status(int statusCode)
+    {
+        StatusViewModel statusViewModel = new()
+        {
+            StatusCode = statusCode
+        };
+        return View(statusViewModel);
     }
 }

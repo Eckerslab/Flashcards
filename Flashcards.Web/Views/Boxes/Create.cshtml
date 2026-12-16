@@ -1,0 +1,12 @@
+@model BoxFormViewModel
+@{
+    ViewData["Title"] = "Neue Box";
+}
+
+<h1>Neue Box</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_BoxForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Anlegen</button>
+    <a class="btn btn-link" asp-action="Index">Abbrechen</a>
+</form>
