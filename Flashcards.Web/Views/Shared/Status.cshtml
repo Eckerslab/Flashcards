@@ -3,17 +3,21 @@
     ViewData["Title"] = Model.IsNotFound ? "Nicht gefunden" : "Fehler";
 }
 
-@if (Model.IsNotFound)
-{
-    <h1>Seite nicht gefunden</h1>
-    <p>Die angeforderte Seite, Box oder Karte gibt es nicht oder sie gehört nicht zu deinem Konto.</p>
-}
-else
-{
-    <h1 class="text-danger">Fehler</h1>
-    <p>Die Anfrage konnte nicht verarbeitet werden (Status @Model.StatusCode).</p>
-}
-
-<p>
-    <a asp-controller="Home" asp-action="Index">Zur Startseite</a>
-</p>
+<div class="narrow-page">
+    <div class="index-card">
+        <div class="index-card-head">@(Model.IsNotFound ? "Nicht gefunden" : $"Fehler {Model.StatusCode}")</div>
+        <div class="index-card-body">
+            @if (Model.IsNotFound)
+            {
+                <h1 class="h3 mt-3">Seite nicht gefunden</h1>
+                <p>Die angeforderte Seite, Box oder Karte gibt es nicht oder sie gehört nicht zu deinem Konto.</p>
+            }
+            else
+            {
+                <h1 class="h3 mt-3">Etwas ist schiefgegangen</h1>
+                <p>Die Anfrage konnte nicht verarbeitet werden (Status @Model.StatusCode).</p>
+            }
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Zur Startseite</a>
+        </div>
+    </div>
+</div>

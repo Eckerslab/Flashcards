@@ -3,10 +3,13 @@
     ViewData["Title"] = "Neue Box";
 }
 
-<h1>Neue Box</h1>
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index">← Zurück zu den Boxen</a>
+    <h1 class="mb-3">Neue Box</h1>
 
-<form asp-action="Create" method="post">
-    <partial name="_BoxForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Anlegen</button>
-    <a class="btn btn-link" asp-action="Index">Abbrechen</a>
-</form>
+    <form asp-action="Create" method="post" class="form-panel">
+        <partial name="_BoxForm" model="Model" />
+        <button type="submit" class="btn btn-primary">Anlegen</button>
+        <a class="btn btn-link" asp-action="Index">Abbrechen</a>
+    </form>
+</div>

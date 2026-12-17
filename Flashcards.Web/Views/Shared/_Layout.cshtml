@@ -1,3 +1,8 @@
+@{
+    string? currentController = ViewContext.RouteData.Values["controller"] as string;
+    bool isHome = currentController == "Home";
+    bool isBoxes = currentController is "Boxes" or "Cards" or "Learn";
+}
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -5,25 +10,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] – Flashcards</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/app.css" />
+    <link rel="stylesheet" href="~/app.css" asp-append-version="true" />
     <link rel="icon" type="image/png" href="~/favicon.png" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-4">
+        <nav class="navbar navbar-expand-sm site-nav">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Flashcards</a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"></span>
+                    Flashcards
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
                         aria-controls="mainNavigation" aria-expanded="false" aria-label="Navigation umschalten">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavigation">
-                    <ul class="navbar-nav me-auto">
+                    <ul class="navbar-nav me-auto gap-sm-2">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Start</a>
+                            <a class="nav-link @(isHome ? "active" : null)" aria-current="@(isHome ? "page" : null)"
+                               asp-controller="Home" asp-action="Index">Start</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Boxes" asp-action="Index">Boxen</a>
+                            <a class="nav-link @(isBoxes ? "active" : null)" aria-current="@(isBoxes ? "page" : null)"
+                               asp-controller="Boxes" asp-action="Index">Boxen</a>
                         </li>
                     </ul>
                 </div>
@@ -31,7 +41,7 @@
         </nav>
     </header>
 
-    <main class="container" role="main">
+    <main class="container site-main" role="main">
         @RenderBody()
     </main>
 

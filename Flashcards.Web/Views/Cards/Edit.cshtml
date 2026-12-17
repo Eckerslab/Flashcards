@@ -3,11 +3,14 @@
     ViewData["Title"] = "Karte bearbeiten";
 }
 
-<h1>Karte bearbeiten</h1>
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index" asp-route-boxId="@Model.BoxId">← Zurück zu den Karten</a>
+    <h1 class="mb-3">Karte bearbeiten</h1>
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-    <input asp-for="BoxId" type="hidden" />
-    <partial name="_CardForm" model="Model" />
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <a class="btn btn-link" asp-action="Index" asp-route-boxId="@Model.BoxId">Abbrechen</a>
-</form>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-panel">
+        <input asp-for="BoxId" type="hidden" />
+        <partial name="_CardForm" model="Model" />
+        <button type="submit" class="btn btn-primary">Speichern</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-boxId="@Model.BoxId">Abbrechen</a>
+    </form>
+</div>

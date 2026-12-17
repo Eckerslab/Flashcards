@@ -3,16 +3,14 @@
     ViewData["Title"] = $"Karten – {Model.BoxName}";
 }
 
-<p class="mb-2">
-    <a asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
-</p>
+<a class="back-link" asp-controller="Boxes" asp-action="Index">← Zurück zu den Boxen</a>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Karten in „@Model.BoxName“</h1>
+<div class="page-head">
+    <h1>@Model.BoxName</h1>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary" asp-controller="Learn" asp-action="Index"
            asp-route-boxId="@Model.BoxId">Lernen</a>
-        <a class="btn btn-primary" asp-action="Create" asp-route-boxId="@Model.BoxId">Neue Karte</a>
+        <a class="btn btn-primary" asp-action="Create" asp-route-boxId="@Model.BoxId">+ Neue Karte</a>
     </div>
 </div>
 
@@ -23,35 +21,35 @@
 
 @if (Model.Cards.Count == 0)
 {
-    <p>Diese Box enthält noch keine Karten. Lege die erste Karte an.</p>
+    <div class="empty-state">
+        <p>Diese Box enthält noch keine Karten. Lege die erste Karte an.</p>
+        <a class="btn btn-primary" asp-action="Create" asp-route-boxId="@Model.BoxId">+ Neue Karte</a>
+    </div>
 }
 else
 {
-    <ul class="list-group">
+    <div class="card-grid">
         @foreach (CardListItemViewModel card in Model.Cards)
         {
-            <li class="list-group-item">
-                <div class="row g-2 align-items-start">
-                    <div class="col-md-5">
-                        <div class="small text-body-secondary">Frage</div>
-                        <div class="text-multiline">@card.Question</div>
-                    </div>
-                    <div class="col-md-5">
-                        <div class="small text-body-secondary">Antwort</div>
-                        <div class="text-multiline">@card.Answer</div>
-                        <div class="small text-body-secondary mt-1">Fällig am @card.DueDate.ToString("dd.MM.yyyy")</div>
-                    </div>
-                    <div class="col-md-2 d-flex gap-2 justify-content-md-end">
-                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@card.Id"
+            <article class="index-card">
+                <div class="index-card-head">Frage</div>
+                <div class="index-card-body">
+                    <div class="text-multiline card-question">@card.Question</div>
+                    <div class="text-multiline card-answer">@card.Answer</div>
+                </div>
+                <div class="index-card-foot">
+                    <span class="due-date">Fällig am @card.DueDate.ToString("dd.MM.yyyy")</span>
+                    <div class="action-links">
+                        <a class="action-link" asp-action="Edit" asp-route-id="@card.Id"
                            aria-label="Karte @card.Question bearbeiten">Bearbeiten</a>
                         <form asp-action="Delete" asp-route-id="@card.Id" method="post">
                             <input type="hidden" name="boxId" value="@Model.BoxId" />
-                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                            <button type="submit" class="action-link action-link-danger"
                                     aria-label="Karte @card.Question löschen">Löschen</button>
                         </form>
                     </div>
                 </div>
-            </li>
+            </article>
         }
-    </ul>
+    </div>
 }

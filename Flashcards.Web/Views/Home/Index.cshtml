@@ -2,7 +2,22 @@
     ViewData["Title"] = "Start";
 }
 
-<h1>Flashcards</h1>
-<p class="lead">
-    Lerne mit Karteikarten in thematischen Boxen. Fällige Karten werden nach einer festen Intervallregel wiederholt.
-</p>
+<section class="hero">
+    <div>
+        <h1>Lernen, Karte für Karte.</h1>
+        <p>
+            Sortiere dein Wissen in thematische Boxen. Fällige Karten kommen nach einer festen Intervallregel wieder,
+            bis du sie sicher kannst.
+        </p>
+        <a class="btn btn-primary btn-lg" asp-controller="Boxes" asp-action="Index">Zu meinen Boxen</a>
+    </div>
+    <div class="hero-stack" aria-hidden="true">
+        <div class="index-card">
+            <div class="index-card-head">Frage</div>
+        </div>
+        <div class="index-card">
+            <div class="index-card-head">Frage</div>
+            <div class="index-card-body card-question">Was bedeutet SOLID?</div>
+        </div>
+    </div>
+</section>

@@ -3,55 +3,60 @@
     ViewData["Title"] = $"Lernen – {Model.BoxName}";
 }
 
-<p class="mb-2">
-    <a asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
-</p>
+<div class="narrow-page learn-page">
+    <a class="back-link" asp-controller="Boxes" asp-action="Index">← Zurück zu den Boxen</a>
 
-<h1 class="mb-3">Lernen: „@Model.BoxName“</h1>
+    <div class="learn-meta">
+        <h1 class="h5 mb-0">@Model.BoxName</h1>
+        @if (Model.Card is not null)
+        {
+            <span>@(Model.DueCount == 1 ? "Noch 1 Karte fällig" : $"Noch {Model.DueCount} Karten fällig")</span>
+        }
+    </div>
 
-@if (Model.StatusMessage is not null)
-{
-    <div class="alert alert-info" role="status">@Model.StatusMessage</div>
-}
+    @if (Model.StatusMessage is not null)
+    {
+        <div class="alert alert-info" role="status">@Model.StatusMessage</div>
+    }
 
-@if (Model.Card is null)
-{
-    <div class="card">
-        <div class="card-body">
-            <h2 class="h4">Für heute fertig</h2>
-            <p>In dieser Box ist heute keine Karte fällig.</p>
-            <div class="d-flex gap-2">
-                <a class="btn btn-primary" asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
-                <a class="btn btn-outline-secondary" asp-controller="Cards" asp-action="Index"
-                   asp-route-boxId="@Model.BoxId">Karten verwalten</a>
+    @if (Model.Card is null)
+    {
+        <div class="index-card">
+            <div class="index-card-head">Geschafft</div>
+            <div class="index-card-body">
+                <h2 class="h3 mt-3">Für heute fertig</h2>
+                <p>In dieser Box ist heute keine Karte fällig.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" asp-controller="Boxes" asp-action="Index">Zurück zu den Boxen</a>
+                    <a class="btn btn-outline-primary" asp-controller="Cards" asp-action="Index"
+                       asp-route-boxId="@Model.BoxId">Karten verwalten</a>
+                </div>
             </div>
         </div>
-    </div>
-}
-else
-{
-    <p class="text-body-secondary">
-        @(Model.DueCount == 1 ? "Noch 1 Karte fällig" : $"Noch {Model.DueCount} Karten fällig")
-    </p>
+    }
+    else
+    {
+        <div class="index-card">
+            <div class="index-card-head">Frage</div>
+            <div class="index-card-body learn-question-body">
+                <div class="text-multiline learn-question">@Model.Card.Question</div>
+            </div>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="small text-body-secondary">Frage</div>
-            <div class="text-multiline fs-5">@Model.Card.Question</div>
+            <details class="learn-answer">
+                <summary class="btn btn-primary btn-lg">Antwort anzeigen</summary>
+                <div class="index-card-body">
+                    <div class="text-multiline learn-answer-text">@Model.Card.Answer</div>
+                </div>
 
-            <details class="learn-answer mt-3">
-                <summary>Antwort anzeigen</summary>
-                <div class="small text-body-secondary mt-2">Antwort</div>
-                <div class="text-multiline fs-5">@Model.Card.Answer</div>
-
-                <form asp-action="Answer" asp-route-boxId="@Model.BoxId" method="post" class="d-flex gap-2 mt-3">
+                <form asp-action="Answer" asp-route-boxId="@Model.BoxId" method="post"
+                      class="index-card-foot learn-buttons">
                     <input type="hidden" name="CardId" value="@Model.Card.Id" />
-                    <button type="submit" name="IsCorrect" value="true" class="btn btn-success">Gewusst</button>
-                    <button type="submit" name="IsCorrect" value="false" class="btn btn-outline-danger">
-                        Nicht gewusst
+                    <button type="submit" name="IsCorrect" value="true" class="btn btn-success btn-lg">✓ Gewusst</button>
+                    <button type="submit" name="IsCorrect" value="false" class="btn btn-outline-danger btn-lg">
+                        ✗ Nicht gewusst
                     </button>
                 </form>
             </details>
         </div>
-    </div>
-}
+    }
+</div>
