@@ -80,6 +80,15 @@ a, .btn-link {
     --bs-btn-active-border-color: var(--fc-success-dark);
 }
 
+.btn-danger {
+    --bs-btn-bg: var(--fc-accent);
+    --bs-btn-border-color: var(--fc-accent);
+    --bs-btn-hover-bg: var(--fc-accent-dark);
+    --bs-btn-hover-border-color: var(--fc-accent-dark);
+    --bs-btn-active-bg: var(--fc-accent-dark);
+    --bs-btn-active-border-color: var(--fc-accent-dark);
+}
+
 .btn-outline-danger {
     --bs-btn-color: var(--fc-accent);
     --bs-btn-border-color: var(--fc-accent);
@@ -422,4 +431,17 @@ a, .btn-link {
     justify-content: center;
     gap: 0.75rem;
     padding-bottom: 1.5rem;
+}
+
+.confirm-panel {
+    border-top: 4px solid var(--fc-accent);
+}
+
+.confirm-panel .index-card {
+    margin-bottom: 1.5rem;
+    box-shadow: none;
+}
+
+.confirm-warning {
+    color: var(--fc-muted);
 }

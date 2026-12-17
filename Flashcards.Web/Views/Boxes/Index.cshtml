@@ -34,10 +34,8 @@ else
                        asp-route-boxId="@box.Id" aria-label="Karten der Box @box.Name">Karten</a>
                     <a class="action-link" asp-action="Rename" asp-route-id="@box.Id"
                        aria-label="Box @box.Name umbenennen">Umbenennen</a>
-                    <form asp-action="Delete" asp-route-id="@box.Id" method="post">
-                        <button type="submit" class="action-link action-link-danger"
-                                aria-label="Box @box.Name löschen">Löschen</button>
-                    </form>
+                    <a class="action-link action-link-danger" asp-action="Delete" asp-route-id="@box.Id"
+                       aria-label="Box @box.Name löschen">Löschen</a>
                 </div>
             </article>
         }

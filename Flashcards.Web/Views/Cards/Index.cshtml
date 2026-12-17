@@ -42,11 +42,8 @@ else
                     <div class="action-links">
                         <a class="action-link" asp-action="Edit" asp-route-id="@card.Id"
                            aria-label="Karte @card.Question bearbeiten">Bearbeiten</a>
-                        <form asp-action="Delete" asp-route-id="@card.Id" method="post">
-                            <input type="hidden" name="boxId" value="@Model.BoxId" />
-                            <button type="submit" class="action-link action-link-danger"
-                                    aria-label="Karte @card.Question löschen">Löschen</button>
-                        </form>
+                        <a class="action-link action-link-danger" asp-action="Delete" asp-route-id="@card.Id"
+                           aria-label="Karte @card.Question löschen">Löschen</a>
                     </div>
                 </div>
             </article>

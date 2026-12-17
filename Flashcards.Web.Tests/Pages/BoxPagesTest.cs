@@ -1,5 +1,6 @@
 using System.Net;
 using Flashcards.Contracts.ModelDtos;
+using Flashcards.Web.ApiClients;
 
 namespace Flashcards.Web.Tests.Pages;
 
@@ -20,10 +21,11 @@ public class BoxPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFacto
     private const string NotFoundHeading = "Seite nicht gefunden";
 
     /// <summary>
-    ///     Verifies that the list renders every box with a delete form that carries an antiforgery token.
+    ///     Verifies that the list renders every box with a link to its delete confirmation instead of a form that
+    ///     deletes at once.
     /// </summary>
     [Fact]
-    public async Task GetIndex_WithBoxes_RendersBoxesAndProtectedDeleteForm()
+    public async Task GetIndex_WithBoxes_RendersBoxesAndLinkToDeleteConfirmation()
     {
         Guid boxId = Guid.NewGuid();
         factory.BoxApiClient.Boxes = [new BoxDto { Id = boxId, Name = "Spanish" }];
@@ -32,8 +34,43 @@ public class BoxPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFacto
         string html = await client.GetStringAsync("/Boxes");
 
         Assert.Contains("Spanish", html);
+        Assert.Contains($"href=\"/Boxes/Delete/{boxId}\"", html);
+        Assert.DoesNotContain($"action=\"/Boxes/Delete/{boxId}\"", html);
+    }
+
+    /// <summary>
+    ///     Verifies that the confirmation page names the box, posts to the delete action with an antiforgery token and
+    ///     deletes nothing by itself.
+    /// </summary>
+    [Fact]
+    public async Task GetDelete_WithExistingBox_RendersProtectedConfirmationForm()
+    {
+        Guid boxId = Guid.NewGuid();
+        factory.BoxApiClient.GetResult = ApiResult<BoxDto>.Success(new BoxDto { Id = boxId, Name = "Spanish" });
+        int changeCallCountBefore = factory.BoxApiClient.ChangeCallCount;
+        HttpClient client = factory.CreateClient();
+
+        string html = await client.GetStringAsync($"/Boxes/Delete/{boxId}");
+
+        Assert.Contains("Spanish", html);
         Assert.Contains($"action=\"/Boxes/Delete/{boxId}\"", html);
         Assert.Contains(RequestTokenFieldName, html);
+        Assert.Equal(changeCallCountBefore, factory.BoxApiClient.ChangeCallCount);
+    }
+
+    /// <summary>
+    ///     Verifies that the confirmation page of an unknown or foreign box shows the 404 page with status 404.
+    /// </summary>
+    [Fact]
+    public async Task GetDelete_WithUnknownBox_ShowsNotFoundPage()
+    {
+        factory.BoxApiClient.GetResult = ApiResult<BoxDto>.NotFound();
+        HttpClient client = factory.CreateClient();
+
+        HttpResponseMessage response = await client.GetAsync($"/Boxes/Delete/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains(NotFoundHeading, await response.Content.ReadAsStringAsync());
     }
 
     /// <summary>
@@ -42,6 +79,7 @@ public class BoxPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFacto
     [Fact]
     public async Task GetRename_WithUnknownBox_ShowsNotFoundPage()
     {
+        factory.BoxApiClient.GetResult = ApiResult<BoxDto>.NotFound();
         HttpClient client = factory.CreateClient();
 
         HttpResponseMessage response = await client.GetAsync($"/Boxes/Rename/{Guid.NewGuid()}");

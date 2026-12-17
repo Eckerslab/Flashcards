@@ -41,11 +41,11 @@ public class CardPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFact
     }
 
     /// <summary>
-    ///     Verifies that the list renders the box name, the card and a delete form that carries an antiforgery token
-    ///     and the box to return to.
+    ///     Verifies that the list renders the box name, the card and a link to its delete confirmation instead of a
+    ///     form that deletes at once.
     /// </summary>
     [Fact]
-    public async Task GetIndex_WithCard_RendersCardAndProtectedDeleteForm()
+    public async Task GetIndex_WithCard_RendersCardAndLinkToDeleteConfirmation()
     {
         Guid boxId = ArrangeBoxWithCard("hola");
         Guid cardId = factory.CardApiClient.GetByBoxResult.Value![0].Id;
@@ -56,10 +56,9 @@ public class CardPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFact
         Assert.Contains("Spanish", html);
         Assert.Contains("hola", html);
         Assert.Contains($"href=\"/Cards/Edit/{cardId}\"", html);
-        Assert.Contains($"action=\"/Cards/Delete/{cardId}\"", html);
-        Assert.Contains($"name=\"boxId\" value=\"{boxId}\"", html);
+        Assert.Contains($"href=\"/Cards/Delete/{cardId}\"", html);
+        Assert.DoesNotContain($"action=\"/Cards/Delete/{cardId}\"", html);
         Assert.Contains($"href=\"/Boxes/{boxId}/Cards/Create\"", html);
-        Assert.Contains(RequestTokenFieldName, html);
     }
 
     /// <summary>
@@ -107,17 +106,49 @@ public class CardPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFact
     }
 
     /// <summary>
-    ///     Verifies that a card cannot be deleted by a GET request, for example a link preview or a crawler.
+    ///     Verifies that the confirmation page shows the card encoded, posts to the delete action with an antiforgery
+    ///     token and the box to return to, and deletes nothing by itself, for example when a link preview or a crawler
+    ///     opens it.
     /// </summary>
     [Fact]
-    public async Task GetDelete_IsNotRouted()
+    public async Task GetDelete_WithExistingCard_RendersProtectedConfirmationForm()
     {
+        Guid boxId = Guid.NewGuid();
+        Guid cardId = Guid.NewGuid();
+        factory.CardApiClient.GetResult = ApiResult<CardDto>.Success(new CardDto
+        {
+            Id = cardId,
+            BoxId = boxId,
+            Question = ScriptQuestion,
+            Answer = "hallo",
+            DueDate = new DateOnly(2026, 12, 16)
+        });
+        int changeCallCountBefore = factory.CardApiClient.ChangeCallCount;
+        HttpClient client = factory.CreateClient();
+
+        string html = await client.GetStringAsync($"/Cards/Delete/{cardId}");
+
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
+        Assert.DoesNotContain(ScriptQuestion, html);
+        Assert.Contains($"action=\"/Cards/Delete/{cardId}\"", html);
+        Assert.Contains($"name=\"boxId\" value=\"{boxId}\"", html);
+        Assert.Contains(RequestTokenFieldName, html);
+        Assert.Equal(changeCallCountBefore, factory.CardApiClient.ChangeCallCount);
+    }
+
+    /// <summary>
+    ///     Verifies that the confirmation page of an unknown or foreign card shows the 404 page with status 404.
+    /// </summary>
+    [Fact]
+    public async Task GetDelete_WithUnknownCard_ShowsNotFoundPage()
+    {
+        factory.CardApiClient.GetResult = ApiResult<CardDto>.NotFound();
         HttpClient client = factory.CreateClient();
 
         HttpResponseMessage response = await client.GetAsync($"/Cards/Delete/{Guid.NewGuid()}");
 
-        Assert.False(response.IsSuccessStatusCode);
-        Assert.Equal(0, factory.CardApiClient.ChangeCallCount);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains(NotFoundHeading, await response.Content.ReadAsStringAsync());
     }
 
     /// <summary>

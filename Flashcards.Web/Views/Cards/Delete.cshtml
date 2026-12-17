@@ -1,0 +1,23 @@
+@model CardDeleteViewModel
+@{
+    ViewData["Title"] = "Karte löschen";
+}
+
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index" asp-route-boxId="@Model.BoxId">← Zurück zu den Karten</a>
+    <h1 class="mb-3">Karte löschen?</h1>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-panel confirm-panel">
+        <input type="hidden" name="boxId" value="@Model.BoxId" />
+        <article class="index-card">
+            <div class="index-card-head">Frage</div>
+            <div class="index-card-body">
+                <div class="text-multiline card-question">@Model.Question</div>
+                <div class="text-multiline card-answer">@Model.Answer</div>
+            </div>
+        </article>
+        <p class="confirm-warning">Die Karte und ihr Lernfortschritt werden gelöscht. Das lässt sich nicht rückgängig machen.</p>
+        <button type="submit" class="btn btn-danger">Endgültig löschen</button>
+        <a class="btn btn-link" asp-action="Index" asp-route-boxId="@Model.BoxId">Abbrechen</a>
+    </form>
+</div>

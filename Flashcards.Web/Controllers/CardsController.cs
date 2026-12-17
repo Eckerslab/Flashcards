@@ -132,8 +132,25 @@ public class CardsController(IBoxApiClient boxApiClient, ICardApiClient cardApiC
     }
 
     /// <summary>
-    ///     Deletes a card. Only reachable by POST, so it is protected by the antiforgery filter and cannot be triggered
-    ///     by a link preview or a crawler.
+    ///     Shows the page that asks for confirmation before a card is deleted. It only reads, so opening it by a link
+    ///     preview or a crawler deletes nothing.
+    /// </summary>
+    /// <param name="id">The unique identifier of the card.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The confirmation view, or 404 if the card does not exist or its box belongs to another user.</returns>
+    [HttpGet("Cards/Delete/{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        ApiResult<CardDto> result = await cardApiClient.GetAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+            return NotFound();
+
+        return View(result.Value.ToDeleteConfirmation());
+    }
+
+    /// <summary>
+    ///     Deletes a card after the user confirmed it. Only reachable by POST, so it is protected by the antiforgery
+    ///     filter and cannot be triggered by a link preview or a crawler.
     /// </summary>
     /// <param name="id">The unique identifier of the card.</param>
     /// <param name="boxId">

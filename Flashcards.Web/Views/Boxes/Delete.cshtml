@@ -1,0 +1,16 @@
+@model BoxDeleteViewModel
+@{
+    ViewData["Title"] = "Box löschen";
+}
+
+<div class="narrow-page">
+    <a class="back-link" asp-action="Index">← Zurück zu den Boxen</a>
+    <h1 class="mb-3">Box löschen?</h1>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-panel confirm-panel">
+        <p>Möchtest du die Box <strong>„@Model.Name“</strong> wirklich löschen?</p>
+        <p class="confirm-warning">Alle Karten in dieser Box werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.</p>
+        <button type="submit" class="btn btn-danger">Endgültig löschen</button>
+        <a class="btn btn-link" asp-action="Index">Abbrechen</a>
+    </form>
+</div>

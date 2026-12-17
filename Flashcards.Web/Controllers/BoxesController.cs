@@ -110,14 +110,33 @@ public class BoxesController(IBoxApiClient boxApiClient) : Controller
     }
 
     /// <summary>
-    ///     Deletes a box together with its cards. Only reachable by POST, so it is protected by the antiforgery
-    ///     filter and cannot be triggered by a link preview or a crawler.
+    ///     Shows the page that asks for confirmation before a box and all of its cards are deleted. It only reads, so
+    ///     opening it by a link preview or a crawler deletes nothing.
+    /// </summary>
+    /// <param name="id">The unique identifier of the box.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The confirmation view, or 404 if the box does not exist or belongs to another user.</returns>
+    [HttpGet]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        ApiResult<BoxDto> result = await boxApiClient.GetAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+            return NotFound();
+
+        return View(result.Value.ToDeleteConfirmation());
+    }
+
+    /// <summary>
+    ///     Deletes a box together with its cards after the user confirmed it. Only reachable by POST, so it is
+    ///     protected by the antiforgery filter and cannot be triggered by a link preview or a crawler. It shares the
+    ///     URL of the confirmation page, but needs its own name because both actions take the same parameters.
     /// </summary>
     /// <param name="id">The unique identifier of the box.</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
     /// <returns>A redirect to the list on success, or 404 if the box does not exist or belongs to another user.</returns>
     [HttpPost]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    [ActionName(nameof(Delete))]
+    public async Task<IActionResult> DeleteConfirmed(Guid id, CancellationToken cancellationToken)
     {
         ApiResult result = await boxApiClient.DeleteAsync(id, cancellationToken);
         if (!result.IsSuccess)

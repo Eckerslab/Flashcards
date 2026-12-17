@@ -42,6 +42,22 @@ public static class CardViewModelMapping
     }
 
     /// <summary>
+    ///     Converts a card of the API into the page that asks for confirmation before it is deleted.
+    /// </summary>
+    /// <param name="card">The card returned by the API.</param>
+    /// <returns>The view model of the confirmation page.</returns>
+    public static CardDeleteViewModel ToDeleteConfirmation(this CardDto card)
+    {
+        return new CardDeleteViewModel
+        {
+            Id = card.Id,
+            BoxId = card.BoxId,
+            Question = card.Question,
+            Answer = card.Answer
+        };
+    }
+
+    /// <summary>
     ///     Converts the submitted form into the request for the API.
     /// </summary>
     /// <param name="form">The submitted form.</param>

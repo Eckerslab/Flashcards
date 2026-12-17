@@ -178,10 +178,10 @@ public class BoxesControllerTest
     }
 
     /// <summary>
-    ///     Verifies that deleting an unknown or foreign box answers with 404.
+    ///     Verifies that the confirmation page of an unknown or foreign box answers with 404.
     /// </summary>
     [Fact]
-    public async Task Delete_WithUnknownBox_ReturnsNotFound()
+    public async Task DeleteGet_WithUnknownBox_ReturnsNotFound()
     {
         BoxesController controller = CreateController();
 
@@ -191,15 +191,45 @@ public class BoxesControllerTest
     }
 
     /// <summary>
+    ///     Verifies that the confirmation page names the box and deletes nothing before the user confirms.
+    /// </summary>
+    [Fact]
+    public async Task DeleteGet_WithExistingBox_ShowsConfirmationWithoutDeleting()
+    {
+        boxApiClient.GetResult = ApiResult<BoxDto>.Success(CreateBox(BoxId, "Spanish"));
+        BoxesController controller = CreateController();
+
+        IActionResult result = await controller.Delete(BoxId, CancellationToken.None);
+
+        BoxDeleteViewModel confirmation = AssertViewModel<BoxDeleteViewModel>(result);
+        Assert.Equal(BoxId, confirmation.Id);
+        Assert.Equal("Spanish", confirmation.Name);
+        Assert.Equal(0, boxApiClient.ChangeCallCount);
+    }
+
+    /// <summary>
+    ///     Verifies that deleting an unknown or foreign box answers with 404.
+    /// </summary>
+    [Fact]
+    public async Task DeletePost_WithUnknownBox_ReturnsNotFound()
+    {
+        BoxesController controller = CreateController();
+
+        IActionResult result = await controller.DeleteConfirmed(BoxId, CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    /// <summary>
     ///     Verifies that a deleted box leads back to the list with a confirmation.
     /// </summary>
     [Fact]
-    public async Task Delete_WithExistingBox_RedirectsToIndexWithMessage()
+    public async Task DeletePost_WithExistingBox_RedirectsToIndexWithMessage()
     {
         boxApiClient.DeleteResult = ApiResult.Success();
         BoxesController controller = CreateController();
 
-        IActionResult result = await controller.Delete(BoxId, CancellationToken.None);
+        IActionResult result = await controller.DeleteConfirmed(BoxId, CancellationToken.None);
 
         AssertRedirectToIndex(result);
         Assert.Equal(BoxId, boxApiClient.LastId);

@@ -259,10 +259,43 @@ public class CardsControllerTest
     }
 
     /// <summary>
+    ///     Verifies that the confirmation page of an unknown or foreign card answers with 404.
+    /// </summary>
+    [Fact]
+    public async Task DeleteGet_WithUnknownCard_ReturnsNotFound()
+    {
+        CardsController controller = CreateController();
+
+        IActionResult result = await controller.Delete(CardId, CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    /// <summary>
+    ///     Verifies that the confirmation page shows the card with its box and deletes nothing before the user
+    ///     confirms.
+    /// </summary>
+    [Fact]
+    public async Task DeleteGet_WithExistingCard_ShowsConfirmationWithoutDeleting()
+    {
+        cardApiClient.GetResult = ApiResult<CardDto>.Success(CreateCard("hola", "hallo"));
+        CardsController controller = CreateController();
+
+        IActionResult result = await controller.Delete(CardId, CancellationToken.None);
+
+        CardDeleteViewModel confirmation = AssertViewModel<CardDeleteViewModel>(result);
+        Assert.Equal(CardId, confirmation.Id);
+        Assert.Equal(BoxId, confirmation.BoxId);
+        Assert.Equal("hola", confirmation.Question);
+        Assert.Equal("hallo", confirmation.Answer);
+        Assert.Equal(0, cardApiClient.ChangeCallCount);
+    }
+
+    /// <summary>
     ///     Verifies that deleting an unknown or foreign card answers with 404.
     /// </summary>
     [Fact]
-    public async Task Delete_WithUnknownCard_ReturnsNotFound()
+    public async Task DeletePost_WithUnknownCard_ReturnsNotFound()
     {
         CardsController controller = CreateController();
 
@@ -275,7 +308,7 @@ public class CardsControllerTest
     ///     Verifies that a deleted card leads back to the card list of its box with a confirmation.
     /// </summary>
     [Fact]
-    public async Task Delete_WithExistingCard_RedirectsToCardListWithMessage()
+    public async Task DeletePost_WithExistingCard_RedirectsToCardListWithMessage()
     {
         cardApiClient.DeleteResult = ApiResult.Success();
         CardsController controller = CreateController();

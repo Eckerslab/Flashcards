@@ -38,6 +38,20 @@ public static class BoxViewModelMapping
     }
 
     /// <summary>
+    ///     Converts a box of the API into the page that asks for confirmation before it is deleted.
+    /// </summary>
+    /// <param name="box">The box returned by the API.</param>
+    /// <returns>The view model of the confirmation page.</returns>
+    public static BoxDeleteViewModel ToDeleteConfirmation(this BoxDto box)
+    {
+        return new BoxDeleteViewModel
+        {
+            Id = box.Id,
+            Name = box.Name
+        };
+    }
+
+    /// <summary>
     ///     Converts the submitted form into the request for the API.
     /// </summary>
     /// <param name="form">The submitted form.</param>
