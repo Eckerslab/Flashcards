@@ -40,7 +40,7 @@ public class LearnPagesTest(WebPagesFactory factory) : IClassFixture<WebPagesFac
 
         Assert.Contains("Spanish", html);
         Assert.Contains("hola", html);
-        Assert.Matches(new Regex("<details[^>]*>\\s*<summary>Antwort anzeigen</summary>[\\s\\S]*hallo[\\s\\S]*</details>"),
+        Assert.Matches(new Regex("<details[^>]*>\\s*<summary[^>]*>Antwort anzeigen</summary>[\\s\\S]*hallo[\\s\\S]*</details>"),
             html);
         Assert.Contains($"action=\"/Learn/{boxId}/Answer\"", html);
         Assert.Contains($"name=\"CardId\" value=\"{cardId}\"", html);

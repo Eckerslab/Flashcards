@@ -15,6 +15,12 @@ public class FakeBoxApiClient : IBoxApiClient
     public List<BoxDto> Boxes { get; set; } = [];
 
     /// <summary>
+    ///     Gets or sets the exception thrown by <see cref="GetAllAsync" /> instead of returning <see cref="Boxes" />, or
+    ///     <c>null</c> to return the boxes.
+    /// </summary>
+    public Exception? GetAllException { get; set; }
+
+    /// <summary>
     ///     Gets or sets the result returned by <see cref="GetAsync" />.
     /// </summary>
     public ApiResult<BoxDto> GetResult { get; set; } = ApiResult<BoxDto>.NotFound();
@@ -52,6 +58,9 @@ public class FakeBoxApiClient : IBoxApiClient
     /// <inheritdoc />
     public Task<IReadOnlyList<BoxDto>> GetAllAsync(CancellationToken cancellationToken)
     {
+        if (GetAllException is not null)
+            return Task.FromException<IReadOnlyList<BoxDto>>(GetAllException);
+
         return Task.FromResult<IReadOnlyList<BoxDto>>(Boxes);
     }
 
